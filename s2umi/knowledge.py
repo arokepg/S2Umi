@@ -11,17 +11,22 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 # members in age order: fans write duo codes as XYYX, e.g. 3663 = Yuha & A-na
 MEMBERS = ["Carmen", "Jiwoo", "Yuha", "Stella", "Juun", "A-na", "Ian", "Ye-on"]
-_MEMBER_ALIASES = {  # stage name, Korean, then fan/Sino-Vietnamese names (knowledge/members.md).
-    # ponytail: no one-syllable names (Vũ, An, Lam, Nhã...): they're everyday words ("an toàn") and would mislabel chats
-    "Carmen": ("carmen", "카르멘", "bali girl", "kappeumi", "lemen", "chị cả", "bé bali"),
-    "Jiwoo": ("jiwoo", "지우", "juu", "bé dâu", "trưởng nhóm", "choi leader", "thôi chí vũ", "chí vũ"),
-    "Yuha": ("yuha", "유하", "yuhahaha", "yu rabbit", "lam lưu", "hạ lam", "lưu hạ lam", "lưu hà lãm", "hà lãm"),
-    "Stella": ("stella", "스텔라", "pink princess", "tella", "bé mèo", "kim đa huyền", "đa huyền", "huyền đại bàng"),
-    "Juun": ("juun", "주은", "jueun", "jjun", "kim chủ ân", "chủ ân"),
-    "A-na": ("a-na", "ana", "에이나", "rohsoongie", "roh-ori", "yuna", "du nhã", "lô duy na", "duy na"),
-    "Ian": ("ian", "이안", "jeong peanut", "jeong dopamine", "an trịnh", "bé an", "bé đậu", "trịnh dĩ an", "dĩ an"),
-    "Ye-on": ("ye-on", "yeon", "예온", "yesong-i", "aeham", "bé út", "em út", "maknae", "bé hamster", "kim nại diên",
-              "nại diên"),
+_MEMBER_ALIASES = {  # stage name, Korean, then Vietnamese AU names + fan nicknames (knowledge/members.md).
+    # ponytail: no one-syllable names (Vũ, An, Lam, Nhã, Tèo...): they're everyday words ("an toàn") and would mislabel chats
+    "Carmen": ("carmen", "카르멘", "khả mẫn", "cát mẫn", "carmenping", "chị cả", "bali girl", "bé bali", "kappeumi", "lemen"),
+    "Jiwoo": ("jiwoo", "지우", "thôi trí vũ", "thôi chí vũ", "trí vũ", "chí vũ", "choi leader", "trưởng nhóm", "juu",
+              "bé dâu"),
+    "Yuha": ("yuha", "유하", "lưu hạ lam", "hạ lam", "lam bạo chúa", "bạo chúa", "lam lưu", "yuhahaha", "yu rabbit"),
+    "Stella": ("stella", "스텔라", "kim đa huyền", "đa huyền", "huyền đại bàng", "chị mèo", "mèo con", "em tèo", "tella",
+               "bé mèo", "pink princess"),
+    "Juun": ("juun", "주은", "jueun", "kim châu ân", "kim chu ân", "châu ân", "chu ân", "cún con", "gâu gâu",
+             "jueun oppa", "jjun"),
+    "A-na": ("a-na", "ana", "에이나", "ngô du nhã", "du nhã", "bé nhã", "khỉ con", "rohsoongie", "nosungi", "yuna",
+             "roh-ori"),
+    "Ian": ("ian", "이안", "trịnh dĩ an", "dĩ an", "bé đậu", "đậu bếu", "an trịnh", "bé an", "jeong peanut",
+            "jeong dopamine"),
+    "Ye-on": ("ye-on", "yeon", "예온", "kim nhã uyên", "nhã uyên", "bé út", "em út", "maknae", "yesong-i", "aeham",
+              "bé hamster"),
 }
 # ponytail: keyword routing, not embeddings; add words here when a question type misses its facts
 _TOPIC_WORDS = {

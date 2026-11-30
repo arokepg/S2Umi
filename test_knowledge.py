@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from s2umi.history import build_user_prompt, parse_duos
-from s2umi.knowledge import code_hints, facts_block, load, mentioned_members, nickname_hints, pick
+from s2umi.knowledge import MEMBERS, code_hints, facts_block, load, mentioned_members, nickname_hints, pick
 
 sections = load(Path(__file__).parent / "knowledge")
 assert set(sections) == {"core", "members", "duos", "music", "fandom"}, sections.keys()
@@ -25,9 +25,16 @@ assert pick(sections, "Yuhahaha là ai", duos) == ["core", "members"]
 assert "members" in pick(sections, "an trịnh là ai", duos)
 assert mentioned_members("bé đậu với lưu hạ lam") == ["Yuha", "Ian"]
 assert mentioned_members("du nhã đáng yêu ghê") == ["A-na"]
-assert mentioned_members("bé dâu với bé mèo, chủ ân, bé hamster, chị cả") == ["Carmen", "Jiwoo", "Stella", "Juun", "Ye-on"]
+assert mentioned_members("bé dâu với bé mèo, châu ân, bé hamster, chị cả") == ["Carmen", "Jiwoo", "Stella", "Juun", "Ye-on"]
 # Sino-Vietnamese names (2+ syllables) route; one-syllable ones are everyday words and must not
-assert mentioned_members("chí vũ, kim đa huyền, lô duy na, trịnh dĩ an, nại diên, lưu hà lãm") == ["Jiwoo", "Yuha", "Stella", "A-na", "Ian", "Ye-on"]
+assert mentioned_members("trí vũ, khả mẫn, kim đa huyền, ngô du nhã, trịnh dĩ an, nhã uyên, lưu hạ lam, kim chu ân") == MEMBERS
+# admin's nickname table
+for nick, who in [("lam bạo chúa", "Yuha"), ("đậu bếu", "Ian"), ("khỉ con", "A-na"), ("em tèo", "Stella"), ("chị mèo", "Stella"),
+                  ("carmenping", "Carmen"), ("gâu gâu", "Juun"), ("jueun oppa", "Juun"), ("cherry", None), ("bé nhã", "A-na")]:
+    assert mentioned_members(nick) == ([who] if who else []), (nick, mentioned_members(nick))
+# AU names only: the hanja readings were dropped
+for gone in ("lưu hà lãm", "lô duy na", "kim chủ ân", "kim nại diên", "崔志宇"):
+    assert all(gone not in t.lower() for t in sections.values()), gone
 assert mentioned_members("huyền đại bàng với choi leader") == ["Jiwoo", "Stella"]
 assert mentioned_members("an toàn là bạn, đi làm về, vũ trụ, nhã nhặn, na ná") == []
 assert nickname_hints("huyền đại bàng là ai") == ["huyền đại bàng = Stella"]

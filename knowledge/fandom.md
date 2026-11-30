@@ -8,8 +8,7 @@ Nguồn (12/2026):
   kbizoom.com/ian-hearts2hearts-rude-fancam-viral-stage-presence
 - Fan Việt spam Rude: threads.com/@chrisdelviento/post/DVFqyGxkwa4
 - An Trịnh / Lam Lưu: threads.com/@sezotobin/post/DdGemuOiQzu, lore K67 NEU / K69 Việt Đức: threads.com/@meta.ai/post/DdJJvpVAEto (chủ lore @prepatorz)
-- bé An, bé Đậu, Nhã, Du Nhã, Kim Đa Huyền, Thôi Chí Vũ, Choi leader: do admin server cung cấp
-- Tên Hán Việt + chữ Hán: wattpad.com/1573177140 (nguồn Namuwiki, Baidu)
+- Tên Việt hóa (AU) và bảng biệt danh: do admin server duyệt (12/2026), tổng hợp từ fandom / Threads / Wattpad
 - Huyền đại bàng: tiktok.com/@angelina_0474/video/7651494648178822421
 - GDA Hà Nội 09/01/2027: x.com/Hearts2HeartsVN/status/2125819071459668082, x.com/H2H_NEWS/status/2125823772863447518
 - SM 'least popular' joke: tiktok.com/discover/kenapa-h2h-kurang-terkenal; Hachu phát âm: x.com/translatingH2H/status/1995000329478574593
@@ -30,10 +29,10 @@ Nguồn (12/2026):
 - Nhóm: H2H, Hatuha, "hachuha"; fan: S2U, viết "Hachu" (하츄)
 - Gõ "하츄" tìm toàn ra nhân vật hoạt hình Hachuping (Catch! Teenieping), mà nhóm còn từng collab với Teenieping thật (02/2025)
 - Thành viên hay ký tên cuối post Weverse kiểu "하츄 사랑행" (yêu Hachu)
-- Tên Hán Việt (gọi tắt bằng chữ cuối): Thôi Chí Vũ (Jiwoo, "Choi leader"), Lưu Hạ Lam (Yuha), Kim Đa Huyền (Stella), Kim Chủ Ân (Juun), Lô Duy Na (A-na), Trịnh Dĩ An (Ian), Kim Nại Diên (Ye-on); Carmen là người Indonesia nên gọi Carmen / chị cả
-- Tên Việt hóa khác: Ian = bé An, bé Đậu, An Trịnh; Yuha = Lam, Lam Lưu, Hạ Lam; A-na = Yuna, Nhã, Du Nhã
-- "Huyền đại bàng" 🦅: fan Việt gọi Stella (Kim Đa Huyền), hay thấy trên TikTok kiểu "chị Huyền đại bàng"
-- Fan Việt hay gọi thân kiểu "bé + emoji/linh vật": bé Dâu (Jiwoo 🍓), bé Mèo (Stella), bé Đậu (Ian 🫛), bé Hamster/bé út (Ye-on); Carmen là chị cả
+- Tên Việt hóa (AU) của fan: Thôi Trí Vũ (Jiwoo), Khả Mẫn / Cát Mẫn (Carmen), Lưu Hạ Lam (Yuha), Kim Đa Huyền (Stella),
+  Kim Châu Ân (Juun), Ngô Du Nhã (A-na), Trịnh Dĩ An (Ian), Kim Nhã Uyên (Ye-on); gọi tắt bằng chữ cuối (Trí Vũ, Vũ...)
+- Biệt danh fan Việt hay dùng: Lam bạo chúa (Yuha), Huyền đại bàng / em Tèo / chị mèo (Stella), Đậu bếu / bé đậu (Ian),
+  Khỉ con / bé Nhã (A-na), Cún con / Gâu gâu (Juun), Carmenping (Carmen), Cherry / Choi leader (Jiwoo), Bé út (Ye-on)
 - Đùa trong fandom: SM lớn tới mức nhóm "ít nổi nhất" của công ty lại là Hearts2Hearts
 - S2U đọc là "Hachu" / "Hachyu", không phải "Hatchu"
 - Lore Threads (hư cấu, viral 09/2026, chủ lore @prepatorz): "Lam Lưu K67 Luật Kinh tế NEU, cựu chuyên Hạ Long" và "An Trịnh K69 Việt Đức"
