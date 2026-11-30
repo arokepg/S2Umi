@@ -9,14 +9,14 @@ Discord AI bot dễ thương cho cộng đồng S2U (fan Hearts2Hearts). Tag `@S
 | `@S2Umi` | Tóm tắt cuộc trò chuyện gần đây |
 | `@S2Umi mọi người đang bàn gì về comeback?` | Trả lời dựa trên ngữ cảnh chat |
 | `@S2Umi who suggested the fan event?` | Trả lời bằng tiếng Anh |
-| `@S2Umi tin tức` / `@S2Umi có tin gì mới không` | Tin mới nhất về Hearts2Hearts từ Google News (tiếng Việt) và video mới trên kênh YouTube chính thức |
+| `@S2Umi tin tức` / `@S2Umi có tin gì mới không` | Tin mới nhất về Hearts2Hearts: Google News (tiếng Việt), Soompi, Koreaboo, và video mới trên YouTube (kênh H2H + video H2H trên SMTOWN) |
 | `@S2Umi news` | Tin mới nhất bằng tiếng Anh |
 | *Reply* vào câu trả lời của S2Umi | Hỏi tiếp, bot nhớ tối đa 3 lượt trước trong chuỗi reply |
 | `/tomtat` | Tóm tắt (slash command) |
 | `/hoi cau_hoi:...` | Hỏi bất cứ gì |
 | `/tintuc [ngon_ngu]` | Tin tức, chọn Tiếng Việt / English |
 
-AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường. Tin tức lấy trực tiếp từ Google News RSS và YouTube RSS, không gọi AI nên không tốn quota Groq.
+AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường. Tin tức lấy trực tiếp từ RSS (Google News, Soompi, Koreaboo, YouTube), không gọi AI nên không tốn quota Groq.
 
 ## 1. Tạo bot Discord
 
@@ -111,7 +111,7 @@ s2umi/
   config.py     # đọc biến môi trường + persona mặc định
   ai.py         # Groq client, chuẩn hoá lỗi (rate limit / auth / api)
   history.py    # lọc, làm sạch, cắt ngắn tin nhắn thành transcript
-  news.py       # tin tức từ Google News RSS + video từ YouTube RSS
+  news.py       # tin tức từ Google News, Soompi, Koreaboo + video YouTube (RSS)
 knowledge.md    # thông tin H2H đã kiểm chứng, đưa vào prompt
   bot.py        # xử lý mention, allowlist, cooldown, quyền, embed
 ```
