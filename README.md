@@ -9,8 +9,10 @@ Discord AI bot dễ thương cho cộng đồng S2U (fan Hearts2Hearts). Tag `@S
 | `@S2Umi` | Tóm tắt cuộc trò chuyện gần đây |
 | `@S2Umi mọi người đang bàn gì về comeback?` | Trả lời dựa trên ngữ cảnh chat |
 | `@S2Umi who suggested the fan event?` | Trả lời bằng tiếng Anh |
+| `@S2Umi tin tức` / `@S2Umi có tin gì mới không` | Tin mới nhất về Hearts2Hearts từ Google News (tiếng Việt) |
+| `@S2Umi news` | Tin mới nhất bằng tiếng Anh |
 
-AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường.
+AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường. Tin tức lấy trực tiếp từ Google News RSS, không gọi AI nên không tốn quota Groq.
 
 ## 1. Tạo bot Discord
 
@@ -39,6 +41,7 @@ cp .env.example .env
 | `MAX_CONTEXT_CHARS` | `12000` | Giới hạn độ dài ngữ cảnh gửi lên AI (giữ dưới giới hạn TPM của free tier) |
 | `MAX_RESPONSE_TOKENS` | `800` | Độ dài tối đa câu trả lời |
 | `SYSTEM_PROMPT` / `SYSTEM_PROMPT_FILE` | persona có sẵn | Ghi đè tính cách bot |
+| `NEWS_QUERY` | `"Hearts2Hearts" OR 하츠투하츠` | Từ khoá tìm trên Google News |
 
 ## 4. Chạy local
 
@@ -51,7 +54,7 @@ python -m s2umi
 Self-check (không cần token):
 
 ```bash
-python test_history.py
+python test_history.py && python test_news.py
 ```
 
 ## 5. Triển khai
@@ -96,6 +99,7 @@ s2umi/
   config.py     # đọc biến môi trường + persona mặc định
   ai.py         # Groq client, chuẩn hoá lỗi (rate limit / auth / api)
   history.py    # lọc, làm sạch, cắt ngắn tin nhắn thành transcript
+  news.py       # tin tức Hearts2Hearts từ Google News RSS
   bot.py        # xử lý mention, allowlist, cooldown, quyền, embed
 ```
 

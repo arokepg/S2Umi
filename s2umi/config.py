@@ -42,6 +42,7 @@ class Config:
     max_context_chars: int
     max_response_tokens: int
     system_prompt: str
+    news_query: str
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -75,4 +76,5 @@ class Config:
             max_context_chars=_int("MAX_CONTEXT_CHARS", 12000, 1000, 100_000),
             max_response_tokens=_int("MAX_RESPONSE_TOKENS", 800, 50, 4000),
             system_prompt=prompt or DEFAULT_SYSTEM_PROMPT,
+            news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
         )
