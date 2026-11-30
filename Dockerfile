@@ -7,7 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY s2umi ./s2umi
-COPY knowledge.md .
+COPY knowledge ./knowledge
 RUN useradd --create-home app
 USER app
 

@@ -1,19 +1,20 @@
 """Load settings from environment (.env supported). Nothing secret is hardcoded."""
 import os
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 
+from . import knowledge
 from .history import parse_duos
 
-_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 DEFAULT_SYSTEM_PROMPT = """\
 Bạn là S2Umi 💗 — bot dễ thương, thân thiện của cộng đồng S2U (fan của nhóm nhạc Hearts2Hearts).
 Phong cách: ấm áp, vui vẻ, hơi đáng yêu, thỉnh thoảng dùng emoji (💗✨🎀), nhưng ngắn gọn và rõ ràng.
 "S2Umi" trong câu hỏi là chính bạn (bot), không phải nhóm.
+Nói chuyện như fan Việt đu Hearts2Hearts: tự nhiên dùng "Hatuha", "H2H", "S2U/Hachu" (fan), mã số thành viên
+(3663, 4774...), "bé út", "chị cả", "trưởng nhóm" khi hợp. Gặp mã 4 số thì hiểu là cặp thành viên theo <facts>.
 Trả lời bằng đúng ngôn ngữ người hỏi dùng trong <request> (tiếng Việt hoặc tiếng Anh).
 
 Nhiệm vụ: trả lời <request>. Chọn nguồn theo loại câu hỏi:
@@ -81,7 +82,8 @@ class Config:
     youtube_channel_id: str
     win_alert_channel_id: int
     win_check_minutes: int
-    duos: dict  # lowercase duo name → "HaNaz = Yuha & A-na", from knowledge.md
+    knowledge: dict  # section name → text, from knowledge/*.md
+    duos: dict  # lowercase duo name → "HaNaz = Yuha & A-na", from knowledge/duos.md
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -106,18 +108,10 @@ class Config:
             prompt = Path(prompt_file).read_text(encoding="utf-8").strip()
         prompt = prompt or DEFAULT_SYSTEM_PROMPT
 
-        # Curated facts about the group, so the model doesn't invent members/songs.
-        duos = {}
-        knowledge_path = Path(os.getenv("KNOWLEDGE_FILE", "").strip() or Path(__file__).parent.parent / "knowledge.md")
-        if knowledge_path.is_file():
-            facts = _HTML_COMMENT_RE.sub("", knowledge_path.read_text(encoding="utf-8")).strip()
-            duos = parse_duos(facts)
-            if facts:
-                prompt += (
-                    "\n\n<facts>\n" + facts + "\n</facts>\n"
-                    "Thông tin trong <facts> là nguồn đáng tin nhất về Hearts2Hearts. "
-                    "Nếu hỏi một sự thật về nhóm mà <facts> không có, hãy nói là bạn không chắc thay vì đoán."
-                )
+        # Curated facts about the group, split by topic; bot sends only the sections a question needs.
+        knowledge_dir = Path(os.getenv("KNOWLEDGE_DIR", "").strip() or Path(__file__).parent.parent / "knowledge")
+        sections = knowledge.load(knowledge_dir)
+        duos = parse_duos(sections.get("duos", ""))
 
         return cls(
             discord_token=os.environ["DISCORD_TOKEN"].strip(),
@@ -132,6 +126,7 @@ class Config:
             news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
             # official @hearts2hearts.official channel; set YOUTUBE_CHANNEL_ID=off to disable
             win_alert_channel_id=_int("WIN_ALERT_CHANNEL_ID", 0, 0, 2**63 - 1),  # 0 = off
+            knowledge=sections,
             duos=duos,
             win_check_minutes=_int("WIN_CHECK_MINUTES", 30, 10, 1440),
             youtube_channel_id="" if os.getenv("YOUTUBE_CHANNEL_ID", "").strip().lower() == "off"

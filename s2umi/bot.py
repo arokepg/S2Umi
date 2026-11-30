@@ -10,6 +10,7 @@ import discord
 from discord import app_commands
 from discord.ext import tasks
 
+from . import knowledge
 from .ai import AIClient, AIError
 from .config import Config
 from .history import Msg, build_transcript, build_turns, build_user_prompt, shared_links
@@ -182,8 +183,13 @@ class S2Umi(discord.Client):
             ]
             history.reverse()  # history() yields newest first
             transcript, used = build_transcript(history, self.config.max_context_chars)
+            # facts for this question and the earlier questions of the reply chain ("tiếp đi" keeps the topic)
+            topic = " ".join([request, *(q for q, _ in chain)])
+            names = knowledge.pick(self.config.knowledge, topic, self.config.duos)
+            log.info("Facts sent: %s", ", ".join(names) or "none")
+            system = self.config.system_prompt + knowledge.facts_block(self.config.knowledge, names)
             answer = await self.ai.ask(
-                self.config.system_prompt, build_user_prompt(transcript, request, asker, self.config.duos), build_turns(chain, MAX_REPLY_TURNS))
+                system, build_user_prompt(transcript, request, asker, self.config.duos), build_turns(chain, MAX_REPLY_TURNS))
         except discord.Forbidden:
             log.warning("Forbidden reading history in #%s (%s)", channel, channel.id)
             self._last_used.pop(user_id, None)

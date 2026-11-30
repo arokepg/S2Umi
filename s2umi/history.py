@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from .knowledge import code_hints
+
 PER_MESSAGE_CHARS = 300
 _TAG_RE = re.compile(r"</?\s*(chat_log|request)\s*>", re.IGNORECASE)
 _WS_RE = re.compile(r"\s+")
@@ -50,7 +52,7 @@ def build_user_prompt(transcript: str, request: str, asker: str = "", duos: dict
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
     asker = sanitize(asker, 40)
     who = f"Người hỏi: {asker}\n" if asker else ""
-    hints = duo_hints(request, duos or {})
+    hints = duo_hints(request, duos or {}) + code_hints(request, duos or {})
     note = f"\n(Tra cứu: {'; '.join(hints)}; thành viên đều là nữ)" if hints else ""
     return f"{transcript}\n\n<request>\n{who}{request}{note}\n</request>"
 
@@ -59,7 +61,7 @@ _DUO_LINE_RE = re.compile(r"^- ([^:&\n]+) & ([^:\n]+): ([^.\n]+)", re.MULTILINE)
 
 
 def parse_duos(knowledge: str) -> dict[str, str]:
-    """Duo lines of knowledge.md ("- Yuha & A-na: HaNaz (Ha + Na). ...") →
+    """Duo lines of knowledge/duos.md ("- Yuha & A-na: HaNaz (Ha + Na). ...") →
     {"hanaz": "HaNaz = Yuha & A-na", ...}. The model misses names typed in lowercase, so we look them up."""
     out = {}
     for a, b, names in _DUO_LINE_RE.findall(knowledge):
