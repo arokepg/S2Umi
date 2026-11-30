@@ -29,18 +29,18 @@ Theo thứ tự: tên, tên thật, vị trí, ngày sinh, quốc tịch, chiề
 - Ian (이안) [maknae line]: Jeong Lee-an (정이안). Dancer, vocal, visual, center. 09/10/2009, Hàn Quốc, ~165 cm, ESFJ, 🫛. Từng là người mẫu nhí; xuất hiện trong video kỷ niệm 30 năm SM "The Future"; mood-maker của nhóm; sưu tầm nước hoa.
 - Ye-on (예온) [maknae line]: Kim Na-yeon (김나연). Vocal, em út (maknae). 19/04/2010, Hàn Quốc, 167 cm, ISFJ, 🙂. Bắt đầu hát từ 5–6 tuổi; vào SM hồi lớp 6 sau khi được tuyển qua DM; thế mạnh là nhạc kịch.
 
-## Duo (tên fan / thành viên đặt cho các cặp bạn thân)
-Đây là tên gọi tình bạn giữa các thành viên, KHÔNG phải hẹn hò. Nguồn: Hearts2Hearts fandom wiki, Namuwiki.
-- Jiwoo: Starz (Stella), WooMen (Carmen), Perfumez (Ian), WooJu/Ujuz (Juun), Echuz (A-na) ★duo live, ISTJz (Ye-on), Milkz (Yuha)
-- Carmen: CaStella (Stella), Kawaiiz (Ian), Kalgukjju (Juun), Big Handz (A-na), Eldest Makz/MadMakz (Ye-on) ★duo live, Menuz (Yuha)
-- Yuha: NyuTellaz (Stella), Haiz (Ian), Chestnutz (Juun) ★duo live, HaNaz (A-na), RamYeon (Ye-on)
-- Stella: DaJeongz (Ian) ★duo live, MyMiz (Juun), Kangoniz (A-na), Lionz (Ye-on)
+## Duo / cúp bồ (tên fan và thành viên đặt)
+Nguồn: Hearts2Hearts fandom wiki, Namuwiki.
+- Jiwoo: Starz (Stella), WooMen (Carmen), Perfumez (Ian), WooJu/Ujuz (Juun), Echuz (A-na), ISTJz (Ye-on), Milkz (Yuha)
+- Carmen: CaStella (Stella), Kawaiiz (Ian), Kalgukjju (Juun), Big Handz (A-na), Eldest Makz/MadMakz (Ye-on), Menuz (Yuha)
+- Yuha: NyuTellaz (Stella), Haiz (Ian), Chestnutz (Juun), HaNaz (A-na), RamYeon (Ye-on)
+- Stella: DaJeongz (Ian), MyMiz (Juun), Kangoniz (A-na), Lionz (Ye-on)
 - Juun: Jjuinggeomz (Ian), PattBangz (A-na), Haembbangz (Ye-on)
 - A-na: Ajeongz (Ian), YeYuz/Favoritez (Ye-on)
 - Ian: Eungeungz (Ye-on)
 - Nguồn gốc tên: HaNaz (하나즈) = Ha (Yuha) + Na (A-na); DaJeongz (다정즈) = Dahyun (tên thật Stella) + Jeong (họ Ian), "다정" còn nghĩa là "tình cảm, dịu dàng"; Milkz (밀크즈) = Woo + Yu = 우유 (sữa); Starz: tên tiếng Anh của Jiwoo cũng có Stella.
 - Do chính thành viên đặt: Milkz, Starz, ISTJz, CaStella, Big Handz.
-- Duo live chính thức trên Weverse (★): CHỈ 4 cặp Jiwoo & A-na, Ian & Stella, Carmen & Ye-on, Yuha & Juun. Các duo khác chưa có.
+- Duo live chính thức trên Weverse: CHỈ 4 duo Echuz (Jiwoo & A-na), DaJeongz (Ian & Stella), Eldest Makz (Carmen & Ye-on), Chestnutz (Yuha & Juun). Mọi duo khác (HaNaz, Milkz, Starz, CaStella...) CHƯA có duo live.
 - Line: Unnie line (Carmen, Jiwoo, Yuha, Stella), Maknae line (Juun, A-na, Ian, Ye-on), Vocal line (Carmen, Yuha, Stella, Ye-on), Rapper line (Jiwoo, Juun, A-na, Ian).
 
 ## Sản phẩm âm nhạc
