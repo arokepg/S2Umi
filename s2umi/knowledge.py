@@ -11,15 +11,22 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 # members in age order: fans write duo codes as XYYX, e.g. 3663 = Yuha & A-na
 MEMBERS = ["Carmen", "Jiwoo", "Yuha", "Stella", "Juun", "A-na", "Ian", "Ye-on"]
-_MEMBER_ALIASES = {  # stage name, Korean, fan nicknames (knowledge/members.md)
-    "Carmen": ("carmen", "카르멘", "bali girl", "kappeumi", "lemen", "chị cả", "bé bali"),
-    "Jiwoo": ("jiwoo", "지우", "mychuu", "juu", "bé dâu", "trưởng nhóm"),
-    "Yuha": ("yuha", "유하", "yuhahaha", "yu rabbit", "lam lưu", "lam", "hạ lam", "lưu hạ lam"),
-    "Stella": ("stella", "스텔라", "telnyangi", "pink princess", "tella", "bé mèo", "bé cupcake"),
-    "Juun": ("juun", "주은", "jueun", "jjun", "jamkuromi", "bé alien"),
-    "A-na": ("a-na", "ana", "에이나", "rohsoongie", "roh-ori", "yuna", "nhã", "du nhã"),
-    "Ian": ("ian", "이안", "jeong peanut", "jeong dopamine", "an trịnh", "bé an", "bé đậu"),
-    "Ye-on": ("ye-on", "yeon", "예온", "yesong-i", "aeham", "bé út", "em út", "maknae", "bé hamster"),
+_MEMBER_ALIASES = {  # stage name, Korean, then Vietnamese AU names + fan nicknames (knowledge/members.md).
+    # ponytail: no one-syllable names (Vũ, An, Lam, Nhã, Tèo...): they're everyday words ("an toàn") and would mislabel chats
+    "Carmen": ("carmen", "카르멘", "khả mẫn", "cát mẫn", "carmenping", "chị cả", "bali girl", "bé bali", "kappeumi", "lemen"),
+    "Jiwoo": ("jiwoo", "지우", "thôi trí vũ", "thôi chí vũ", "trí vũ", "chí vũ", "choi leader", "trưởng nhóm", "juu",
+              "bé dâu"),
+    "Yuha": ("yuha", "유하", "lưu hạ lam", "hạ lam", "lam bạo chúa", "bạo chúa", "lam lưu", "yuhahaha", "yu rabbit"),
+    "Stella": ("stella", "스텔라", "kim đa huyền", "đa huyền", "huyền đại bàng", "chị mèo", "mèo con", "em tèo", "tella",
+               "bé mèo", "pink princess"),
+    "Juun": ("juun", "주은", "jueun", "kim châu ân", "kim chu ân", "châu ân", "chu ân", "cún con", "gâu gâu",
+             "jueun oppa", "jjun"),
+    "A-na": ("a-na", "ana", "에이나", "ngô du nhã", "du nhã", "bé nhã", "khỉ con", "rohsoongie", "nosungi", "yuna",
+             "roh-ori"),
+    "Ian": ("ian", "이안", "trịnh dĩ an", "dĩ an", "bé đậu", "đậu bếu", "an trịnh", "bé an", "jeong peanut",
+            "jeong dopamine"),
+    "Ye-on": ("ye-on", "yeon", "예온", "kim nhã uyên", "nhã uyên", "bé út", "em út", "maknae", "yesong-i", "aeham",
+              "bé hamster"),
 }
 # ponytail: keyword routing, not embeddings; add words here when a question type misses its facts
 _TOPIC_WORDS = {
@@ -30,10 +37,11 @@ _TOPIC_WORDS = {
     "music": ("bài", "album", "mv", "ca khúc", "song", "single", "comeback", "nhạc", "giải", "cúp", "award", "win",
               "concert", "fanmeeting", "fan meeting", "show", "lịch", "tour", "debut", "chart", "top 1", "no.1",
               "view", "instagram", "youtube", "tiktok", "weverse", "tài khoản", "rude", "focus", "lemon", "chase",
-              "style", "iconic", "pretty please"),
+              "style", "iconic", "pretty please", "golden disc", "gda", "hà nội", "sang việt nam"),
     "fandom": ("meme", "trend", "viral", "tiktok", "challenge", "fancam", "mỏ hỗn", "flop", "spam", "biệt danh",
                "nickname", "hachu", "hachuha", "s2u", "fandom", "văn hóa", "hachuping", "teenieping", "mama",
-               "an trịnh", "lam lưu", "hạ lam", "k67", "k69", "neu", "việt đức", "lore", "fan việt", "fan chant", "đu idol"),
+               "an trịnh", "lam lưu", "hạ lam", "k67", "k69", "neu", "việt đức", "lore", "fan việt", "fan chant", "đu idol",
+               "đại bàng", "hán việt", "tên việt", "hà nội", "việt nam", "golden disc", "gda"),
 }
 _CODE_RE = re.compile(r"(?<!\d)([1-8])([1-8])\2\1(?!\d)")
 # "36" / "63" also mean Yuha & A-na, but 2-digit numbers are everywhere ("25 tuổi", "36%", "23:30"), so only a

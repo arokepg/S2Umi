@@ -1,9 +1,17 @@
 """Thin async wrapper around Groq chat completions."""
 import logging
+import re
 
 import groq
 
 log = logging.getLogger(__name__)
+
+# small models sometimes loop ("đi đi đi đi ..." x500): keep one copy and cut the answer there
+_LOOP_RE = re.compile(r"(\S+(?:\s+\S+){0,3}?)(?:\s+\1){6,}.*", re.DOTALL)
+
+
+def cut_loop(text: str) -> str:
+    return _LOOP_RE.sub(r"\1…", text).strip()
 
 
 class AIError(Exception):
@@ -55,7 +63,7 @@ class AIClient:
             raise AIError("auth", str(e)) from e
         except groq.APIError as e:  # includes timeouts / connection errors / bad model
             raise AIError("api", str(e)) from e
-        text = (resp.choices[0].message.content or "").strip()
+        text = cut_loop((resp.choices[0].message.content or "").strip())
         if not text:
             raise AIError("api", "empty response")
         return text

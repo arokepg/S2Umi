@@ -8,7 +8,10 @@ Nguồn (12/2026):
   kbizoom.com/ian-hearts2hearts-rude-fancam-viral-stage-presence
 - Fan Việt spam Rude: threads.com/@chrisdelviento/post/DVFqyGxkwa4
 - An Trịnh / Lam Lưu: threads.com/@sezotobin/post/DdGemuOiQzu, lore K67 NEU / K69 Việt Đức: threads.com/@meta.ai/post/DdJJvpVAEto (chủ lore @prepatorz)
-- bé An, bé Đậu, Nhã, Du Nhã: do admin server cung cấp (fan Việt hay gọi)
+- Tên Việt hóa (AU) và bảng biệt danh: do admin server duyệt (12/2026), tổng hợp từ fandom / Threads / Wattpad
+- Huyền đại bàng: tiktok.com/@angelina_0474/video/7651494648178822421
+- GDA Hà Nội 09/01/2027: x.com/Hearts2HeartsVN/status/2125819071459668082, x.com/H2H_NEWS/status/2125823772863447518
+- SM 'least popular' joke: tiktok.com/discover/kenapa-h2h-kurang-terkenal; Hachu phát âm: x.com/translatingH2H/status/1995000329478574593
 - "hachuha": threads.com/@uchu2__/post/DVOmxMqDzuq
 - MAMA 2026 Fans' Choice: threads.com/@h2hvn.hearts2hearts/post/Df9nA_Fj5KV
 - Hachu / Hachuping: allkpop.com/article/2025/02/fans-react-to-hearts2heartss-official-fandom-name, Wikipedia (collab Catch! Teenieping 02/2025)
@@ -26,11 +29,19 @@ Nguồn (12/2026):
 - Nhóm: H2H, Hatuha, "hachuha"; fan: S2U, viết "Hachu" (하츄)
 - Gõ "하츄" tìm toàn ra nhân vật hoạt hình Hachuping (Catch! Teenieping), mà nhóm còn từng collab với Teenieping thật (02/2025)
 - Thành viên hay ký tên cuối post Weverse kiểu "하츄 사랑행" (yêu Hachu)
-- Tên Việt hóa của fan: Ian = bé An, bé Đậu, An Trịnh; Yuha = Lam, Lam Lưu, Hạ Lam, Lưu Hạ Lam; A-na = Yuna, Nhã, Du Nhã
-- Fan Việt hay gọi thân kiểu "bé + emoji/linh vật": bé Dâu (Jiwoo 🍓), bé Mèo/bé Cupcake (Stella), bé Alien (Juun 👾), bé Đậu (Ian 🫛), bé Hamster/bé út (Ye-on); Carmen là chị cả
+- Tên Việt hóa (AU) của fan: Thôi Trí Vũ (Jiwoo), Khả Mẫn / Cát Mẫn (Carmen), Lưu Hạ Lam (Yuha), Kim Đa Huyền (Stella),
+  Kim Châu Ân (Juun), Ngô Du Nhã (A-na), Trịnh Dĩ An (Ian), Kim Nhã Uyên (Ye-on); gọi tắt bằng chữ cuối (Trí Vũ, Vũ...)
+- Biệt danh fan Việt hay dùng: Lam bạo chúa (Yuha), Huyền đại bàng / em Tèo / chị mèo (Stella), Đậu bếu / bé đậu (Ian),
+  Khỉ con / bé Nhã (A-na), Cún con / Gâu gâu (Juun), Carmenping (Carmen), Cherry / Choi leader (Jiwoo), Bé út (Ye-on)
+- Đùa trong fandom: SM lớn tới mức nhóm "ít nổi nhất" của công ty lại là Hearts2Hearts
+- S2U đọc là "Hachu" / "Hachyu", không phải "Hatchu"
 - Lore Threads (hư cấu, viral 09/2026, chủ lore @prepatorz): "Lam Lưu K67 Luật Kinh tế NEU, cựu chuyên Hạ Long" và "An Trịnh K69 Việt Đức"
   là hai sinh viên Việt "phiên bản AU" của Yuha và Ian (cặp Haiz); fan hay hỏi đùa như thể có thật. Đây là truyện fan bịa, không phải tin thật
 - Mã số thành viên theo tuổi: 36 = 63 = 3663 (Yuha & A-na) ... viết kiểu XY, YX hay XYYX đều được
+
+### Việt Nam
+- H2H sang Hà Nội: nằm trong line-up Golden Disc Awards lần 41, ngày 09/01/2027, Trung tâm Triển lãm Việt Nam (VEC), sân khấu ngoài trời (fan account báo, chờ công bố chính thức)
+- Trang fan Việt: H2Hvn / @Hearts2HeartsVN, STELLUNEvn (Stella), YE-ONelove (Ye-on), First Love (A-na), Trạm Vietsub H2H
 
 ### Fan bình chọn
 - MAMA 2026: Fans' Choice Female Top 10, đứng TOP 1; fan Việt hô "H2H OWNS MAMA NIGHT"

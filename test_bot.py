@@ -122,4 +122,8 @@ try:
 except AIError as e:
     assert calls == ["big"]
 
+from s2umi.ai import cut_loop
+assert cut_loop("Em tèo là Stella! Còn mình " + "đi " * 300) == "Em tèo là Stella! Còn mình đi…"
+assert cut_loop("ha ha ha, vui ghê") == "ha ha ha, vui ghê"  # short natural repeats stay
+assert cut_loop("1. a\n2. b\n3. c") == "1. a\n2. b\n3. c"
 print("ok")
