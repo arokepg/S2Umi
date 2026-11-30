@@ -174,7 +174,7 @@ class S2Umi(discord.Client):
     # ---------- actions (return an embed, never raise) ----------
 
     async def _answer(self, channel, before: discord.Message | None, request: str, user_id: int,
-                      chain: list[tuple[str, str]] = ()) -> discord.Embed:
+                      chain: list[tuple[str, str]] = (), asker: str = "") -> discord.Embed:
         try:
             history = [
                 Msg(m.author.display_name, m.content, m.created_at, m.author.bot)
@@ -183,7 +183,7 @@ class S2Umi(discord.Client):
             history.reverse()  # history() yields newest first
             transcript, used = build_transcript(history, self.config.max_context_chars)
             answer = await self.ai.ask(
-                self.config.system_prompt, build_user_prompt(transcript, request), build_turns(chain, MAX_REPLY_TURNS))
+                self.config.system_prompt, build_user_prompt(transcript, request, asker), build_turns(chain, MAX_REPLY_TURNS))
         except discord.Forbidden:
             log.warning("Forbidden reading history in #%s (%s)", channel, channel.id)
             self._last_used.pop(user_id, None)
@@ -316,7 +316,7 @@ class S2Umi(discord.Client):
                 embed = await self._news(lang, message.author.id)
             else:
                 chain = await self._reply_chain(message)
-                embed = await self._answer(channel, message, request, message.author.id, chain)
+                embed = await self._answer(channel, message, request, message.author.id, chain, message.author.display_name)
         # "mở video thứ 2" on a news answer: post those links as plain text so Discord shows the player
         links = shared_links(embed.description or "", chain) if not lang else []
         await self._safe_send(message, embed=embed, content="\n".join(links) or None)
@@ -342,7 +342,7 @@ class S2Umi(discord.Client):
         if lang:
             embed = await self._news(lang, interaction.user.id)
         else:
-            embed = await self._answer(channel, None, request, interaction.user.id)
+            embed = await self._answer(channel, None, request, interaction.user.id, asker=interaction.user.display_name)
             if request:  # slash options aren't visible in chat, so show the question
                 embed.description = f"**❓ {discord.utils.escape_markdown(request)}**\n\n{embed.description}"[:EMBED_LIMIT]
         try:
