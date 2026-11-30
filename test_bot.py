@@ -82,4 +82,44 @@ assert len(posted) == 1 and "Music Bank" in posted[0]     # new show → one pos
 run([("inkigayo", h("stale", 24 * 5))])
 assert len(posted) == 1                                   # older than 2 days → not announced
 
+# AI fallback: main model rate limited → fallback model answers; other errors don't fall back
+import httpx
+import groq
+from types import SimpleNamespace as _NS
+from s2umi.ai import AIClient, AIError
+
+
+def fake_ai(fail: dict, fallback="small"):
+    ai = AIClient("k", "big", 100, fallback)
+    calls = []
+
+    async def create(model, **kw):
+        calls.append(model)
+        if model in fail:
+            raise fail[model]
+        return _NS(choices=[_NS(message=_NS(content=f"hi from {model}"))])
+    ai._client = _NS(chat=_NS(completions=_NS(create=create)))
+    return ai, calls
+
+
+req = httpx.Request("POST", "https://api.groq.com")
+limit = groq.RateLimitError("tpd", response=httpx.Response(429, request=req), body=None)
+ai, calls = fake_ai({"big": limit})
+assert asyncio.run(ai.ask("s", "u")) == "hi from small" and calls == ["big", "small"]
+ai, calls = fake_ai({"big": limit, "small": limit})
+try:
+    asyncio.run(ai.ask("s", "u")); raise SystemExit("expected rate_limit")
+except AIError as e:
+    assert e.kind == "rate_limit" and calls == ["big", "small"]
+ai, calls = fake_ai({"big": groq.AuthenticationError("bad key", response=httpx.Response(401, request=req), body=None)})
+try:
+    asyncio.run(ai.ask("s", "u")); raise SystemExit("expected auth")
+except AIError as e:
+    assert e.kind == "auth" and calls == ["big"]
+ai, calls = fake_ai({"big": limit}, fallback="")
+try:
+    asyncio.run(ai.ask("s", "u")); raise SystemExit("expected rate_limit")
+except AIError as e:
+    assert calls == ["big"]
+
 print("ok")

@@ -72,6 +72,7 @@ class Config:
     discord_token: str
     groq_api_key: str
     groq_model: str
+    groq_fallback_model: str  # "" = no fallback
     allowed_channel_ids: frozenset[int]
     history_limit: int
     cooldown_seconds: int
@@ -117,6 +118,8 @@ class Config:
             discord_token=os.environ["DISCORD_TOKEN"].strip(),
             groq_api_key=os.environ["GROQ_API_KEY"].strip(),
             groq_model=os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-120b",
+            groq_fallback_model="" if os.getenv("GROQ_FALLBACK_MODEL", "").strip().lower() == "off"
+            else os.getenv("GROQ_FALLBACK_MODEL", "").strip() or "openai/gpt-oss-20b",
             allowed_channel_ids=channels,
             history_limit=_int("HISTORY_LIMIT", 100, 1, 200),
             cooldown_seconds=_int("COOLDOWN_SECONDS", 30, 0, 3600),

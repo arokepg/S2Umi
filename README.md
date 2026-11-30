@@ -41,6 +41,7 @@ cp .env.example .env
 | `GROQ_API_KEY` | — | Groq key (bắt buộc) |
 | `ALLOWED_CHANNEL_IDS` | trống | Để trống thì bot hoạt động ở mọi kênh, mọi server mà nó thấy. Nếu muốn giới hạn, điền danh sách ID kênh cách nhau bằng dấu phẩy (thread bên trong cũng được tính). Lấy ID: bật Developer Mode, chuột phải vào kênh và chọn Copy Channel ID |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model AI |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Model dự phòng khi model chính hết lượt (mỗi model có quota riêng); `off` để tắt |
 | `HISTORY_LIMIT` | `100` | Số tin nhắn đọc (1–200) |
 | `COOLDOWN_SECONDS` | `30` | Thời gian chờ giữa 2 lần hỏi của mỗi người |
 | `MAX_CONTEXT_CHARS` | `12000` | Giới hạn độ dài ngữ cảnh gửi lên AI (giữ dưới giới hạn TPM của free tier) |

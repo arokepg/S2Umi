@@ -47,7 +47,7 @@ class S2Umi(discord.Client):
         intents.message_content = True  # privileged: enable in the Developer Portal
         super().__init__(intents=intents, allowed_mentions=NO_PINGS)
         self.config = config
-        self.ai = AIClient(config.groq_api_key, config.groq_model, config.max_response_tokens)
+        self.ai = AIClient(config.groq_api_key, config.groq_model, config.max_response_tokens, config.groq_fallback_model)
         self.tree = app_commands.CommandTree(self)
         # ponytail: in-memory per-user cooldown, resets on restart; fine for one process
         self._last_used: dict[int, float] = {}
