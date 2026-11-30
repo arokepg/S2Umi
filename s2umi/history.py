@@ -46,11 +46,33 @@ def build_transcript(messages: list[Msg], max_chars: int) -> tuple[str, int]:
     return "<chat_log>\n" + "\n".join(lines) + "\n</chat_log>", len(lines)
 
 
-def build_user_prompt(transcript: str, request: str, asker: str = "") -> str:
+def build_user_prompt(transcript: str, request: str, asker: str = "", duos: dict[str, str] | None = None) -> str:
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
     asker = sanitize(asker, 40)
     who = f"Người hỏi: {asker}\n" if asker else ""
-    return f"{transcript}\n\n<request>\n{who}{request}\n</request>"
+    hints = duo_hints(request, duos or {})
+    note = f"\n(Tra cứu: {'; '.join(hints)}; thành viên đều là nữ)" if hints else ""
+    return f"{transcript}\n\n<request>\n{who}{request}{note}\n</request>"
+
+
+_DUO_LINE_RE = re.compile(r"^- ([^:&\n]+) & ([^:\n]+): ([^.\n]+)", re.MULTILINE)
+
+
+def parse_duos(knowledge: str) -> dict[str, str]:
+    """Duo lines of knowledge.md ("- Yuha & A-na: HaNaz (Ha + Na). ...") →
+    {"hanaz": "HaNaz = Yuha & A-na", ...}. The model misses names typed in lowercase, so we look them up."""
+    out = {}
+    for a, b, names in _DUO_LINE_RE.findall(knowledge):
+        for name in names.split("/"):
+            name = re.sub(r"\(.*?\)", "", name).strip().strip('"').strip()
+            if name:
+                out[name.lower()] = f"{name} = {a.strip()} & {b.strip()}"
+    return out
+
+
+def duo_hints(request: str, duos: dict[str, str]) -> list[str]:
+    low = request.lower()
+    return [hint for key, hint in duos.items() if re.search(rf"(?<!\w){re.escape(key)}(?!\w)", low)][:3]
 
 
 def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: int = 3000) -> list[tuple[str, str]]:

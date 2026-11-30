@@ -1,7 +1,7 @@
 """Self-check: python test_history.py"""
 from datetime import datetime
 
-from s2umi.history import Msg, build_transcript, build_user_prompt, sanitize, shared_links
+from s2umi.history import Msg, build_transcript, build_user_prompt, parse_duos, sanitize, shared_links
 
 t = datetime(2026, 1, 1, 9, 5)
 
@@ -43,4 +43,11 @@ assert shared_links("<https://www.youtube.com/shorts/xyz> và https://evil.examp
 assert shared_links("https://www.youtube.com/watch?v=abc https://www.youtube.com/watch?v=abc", chain) == ["https://www.youtube.com/watch?v=abc"]
 assert shared_links("https://www.youtube.com/watch?v=abc", []) == []
 
+
+# duo names typed in any case get a lookup hint inside <request>
+duos = parse_duos('- Yuha & A-na: HaNaz (Ha + Na). Yuha...\n- A-na & Ian: Ajeongz / Aian (Ian thích) / Sungsungiz. Cặp hài\n- Bộ ba: Yanggalaez (Yuha, Stella, Ian): x')
+assert duos == {"hanaz": "HaNaz = Yuha & A-na", "ajeongz": "Ajeongz = A-na & Ian", "aian": "Aian = A-na & Ian", "sungsungiz": "Sungsungiz = A-na & Ian"}, duos
+p = build_user_prompt("<chat_log>\n</chat_log>", "hanaz có real ko", duos=duos)
+assert "(Tra cứu: HaNaz = Yuha & A-na; thành viên đều là nữ)\n</request>" in p, p
+assert "Tra cứu" not in build_user_prompt("<chat_log>\n</chat_log>", "ian hát hay", duos=duos)
 print("ok")

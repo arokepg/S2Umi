@@ -20,6 +20,8 @@ Discord AI bot for the S2U (Hearts2Hearts fan) community. Tag `@S2Umi` → bot r
 - Link follow-ups: on a reply, `history.shared_links()` posts URLs from the answer as plain content (Discord unfurls YouTube) but ONLY URLs that appeared in earlier bot answers of the chain, never model-invented ones.
 - Reddit is not used: unauthenticated RSS returns 429, and no H2H subreddit was found.
 - `knowledge.md`: verified H2H facts; edit this, not the prompt, when the group's info changes. Copied into the Docker image.
+  - Duo lines must keep the shape `- A & B: Name1 / Name2 (note). facts...`: `history.parse_duos()` reads them so a duo name typed in any case ("hanaz") gets a lookup hint in `<request>` (the model misses lowercase names). Fan-sourced (Namuwiki 멤버 간 케미, fandom wiki).
+- `ai.py` sends `reasoning_effort=low` to gpt-oss: on the default effort hidden reasoning can eat all of `max_tokens` → empty answer. Prompt is ~4k tokens with facts; Groq free TPM is 8k.
 
 ## Rules
 - AI is called only when the bot is mentioned (Groq free tier: ~1000 req/day, 8000 tokens/min).
