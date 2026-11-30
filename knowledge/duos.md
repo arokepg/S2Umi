@@ -1,34 +1,34 @@
 <!-- Gửi cho AI khi câu hỏi về duo/cúp bồ/fanfic hoặc mã số. Giữ đúng dạng dòng '- A & B: Tên1 / Tên2 (ghi chú). chuyện...' vì code đọc tên duo từ đây. -->
 ## Duo / cúp bồ / couple (tên do thành viên tự đặt hoặc nhận từ fan)
 Nguồn fan: Namuwiki "멤버 간 케미", Hearts2Hearts fandom wiki, fan account X/TikTok (không chính thức).
-- Jiwoo & Carmen: WooMen / Kawooz. Hai người sinh 2006, lớn nhất và lớn nhì nhóm.
-- Jiwoo & Yuha: Milkz (Woo + Yu = 우유 "sữa"). Bạn cùng phòng cũ, quen nhau lâu tới mức chơi Mafia Yuha mở mắt là biết Jiwoo làm mafia; định chụp ảnh cầm hộp sữa ở mỗi nước đi tour.
-- Jiwoo & Stella: Starz. Tên thánh (Công giáo) của Jiwoo cũng là Stella, nên cả hai đều là "ngôi sao".
-- Jiwoo & Juun: WooJu / Ujuz (우주 "vũ trụ"). Cặp nhảy giỏi nhất, phụ trách đoạn nhảy đôi của "The Chase"; bias của nhau; Jiwoo nói nếu Juun đổi bias thì "thế giới sụp đổ"; cả hai ghét bánh cá bungeoppang.
-- Jiwoo & A-na: Echuz / "Cao kều" (2 người cao nhất). Hay tám tới 4h sáng ở khách sạn; càng thân càng thành cặp "ghét mà thương", liếc nhau thôi cũng thành phim; duo đầu tiên làm live riêng.
-- Jiwoo & Ian: Perfumez / Jianz. Cùng mê nước hoa; 2025 còn ngại nhau, từ 2026 thân hẳn, hay cãi mà vẫn lo cho nhau.
-- Jiwoo & Ye-on: ISTJz / Jjuhamz. Tính cách giống nhau nhất nhóm; duo yên lặng nhất.
-- Carmen & Stella: CaStella (Ye-on gợi ý tên). Carmen ngón tay dài nhất, Stella tay nhỏ nhất nên bắn tim khó; hay vô tình hát trùng cùng một bài.
-- Carmen & A-na: Big Handz (Juun đặt), vì cả hai tay to.
-- Carmen & Juun: Kalgukjju. Kỳ nghỉ ngắn Carmen không về Bali được, Juun rủ đi du lịch cùng gia đình mình; từng ngồi cafe tâm sự 3 tiếng.
-- Carmen & Ian: Kawaiiz. Ian an ủi Carmen khi bị lỗi âm thanh ở Gayo Daejeon 2025; khen nhau hết lời khi trang điểm gyaru.
-- Carmen & Ye-on: Eldest Makz / MadMakz (chị cả + em út). Trước debut, mỗi lần Carmen muốn bỏ cuộc Ye-on đều cổ vũ.
-- Carmen & Yuha: Menuz.
-- Yuha & Stella: NyuTellaz. Cùng sinh 2007, chưa từng cãi lớn, cả hai sợ phim kinh dị.
-- Yuha & Juun: Chestnutz / Hameong-jjumeong (Yuha có biệt danh "Ha-meong" vì giống cún).
-- Yuha & A-na: HaNaz (Ha + Na). Yuha là bias của A-na từ thời mới debut: A-na thả thính liên tục, Yuha thì "lạnh lùng"; Ian trêu A-na bám dính, Yuha than "càng ngày càng khó đỡ"; hình nền điện thoại của A-na là ảnh hai người thời trainee, từ trước debut tới giờ chưa đổi; trên Running Man A-na lo bảo vệ Yuha. Cùng làm MC đặc biệt Show! Music Core (tập 937); live Weverse chung 13/07/2026.
-- Yuha & Ian: Haiz.
-- Yuha & Ye-on: RamYeon / Ham Cheese.
-- Stella & Juun: MyMiz / Jutella.
-- Stella & A-na: Kangoniz / Ace. Hay bị tưởng là không thân nhưng thật ra thân "huyền thoại", tâm sự sâu nhất từ thời trainee.
-- Stella & Ian: DaJeongz (Da từ Dahyun + Jeong từ Jeong Ian; 다정 còn nghĩa "dịu dàng"). Thân mà hay cãi, tự nhận là hai người hay dỗi nhất nhóm; MC đặc biệt Inkigayo (tập 1301).
-- Stella & Ye-on: Lionz / Donghwaz ("truyện cổ tích", vì đứng cạnh nhau như bước ra từ truyện).
-- Juun & A-na: PattBangz / 08z (cùng sinh 2008).
-- Juun & Ian: Jjuinggeomz.
-- Juun & Ye-on: Haembbangz (ảnh chung trông như 2 con hamster).
-- A-na & Ian: Ajeongz / Aian (Ian thích tên này) / Sungsungiz. Cặp hài lầy nhất nhóm, Jiwoo nói hai đứa sinh ra để làm diễn viên hài; vào công ty cách nhau 1 ngày, đi chung từ thời trainee dù được khen hay bị mắng; Ian là con một nên lưu số A-na là "chị"; A-na chịu mọi trò đùa của Ian.
-- A-na & Ye-on: YeYuz / Favoritez / Onsungi. A-na là bias của Ye-on.
-- Ian & Ye-on: Eungeungz / Maknaez (tên đều bắt đầu bằng ㅇ). Cùng phòng lúc mới debut.
+- Jiwoo & Carmen: WooMen / Kawooz. Hai người sinh 2006, lớn nhất và lớn nhì nhóm. Mã 1221 (12 / 21).
+- Jiwoo & Yuha: Milkz (Woo + Yu = 우유 "sữa"). Bạn cùng phòng cũ, quen nhau lâu tới mức chơi Mafia Yuha mở mắt là biết Jiwoo làm mafia; định chụp ảnh cầm hộp sữa ở mỗi nước đi tour. Mã 2332 (23 / 32).
+- Jiwoo & Stella: Starz. Tên thánh (Công giáo) của Jiwoo cũng là Stella, nên cả hai đều là "ngôi sao". Mã 2442 (24 / 42).
+- Jiwoo & Juun: WooJu / Ujuz (우주 "vũ trụ"). Cặp nhảy giỏi nhất, phụ trách đoạn nhảy đôi của "The Chase"; bias của nhau; Jiwoo nói nếu Juun đổi bias thì "thế giới sụp đổ"; cả hai ghét bánh cá bungeoppang. Mã 2552 (25 / 52).
+- Jiwoo & A-na: Echuz / "Cao kều" (2 người cao nhất). Hay tám tới 4h sáng ở khách sạn; càng thân càng thành cặp "ghét mà thương", liếc nhau thôi cũng thành phim; duo đầu tiên làm live riêng. Mã 2662 (26 / 62).
+- Jiwoo & Ian: Perfumez / Jianz. Cùng mê nước hoa; 2025 còn ngại nhau, từ 2026 thân hẳn, hay cãi mà vẫn lo cho nhau. Mã 2772 (27 / 72).
+- Jiwoo & Ye-on: ISTJz / Jjuhamz. Tính cách giống nhau nhất nhóm; duo yên lặng nhất. Mã 2882 (28 / 82).
+- Carmen & Stella: CaStella (Ye-on gợi ý tên). Carmen ngón tay dài nhất, Stella tay nhỏ nhất nên bắn tim khó; hay vô tình hát trùng cùng một bài. Mã 1441 (14 / 41).
+- Carmen & A-na: Big Handz (Juun đặt), vì cả hai tay to. Mã 1661 (16 / 61).
+- Carmen & Juun: Kalgukjju. Kỳ nghỉ ngắn Carmen không về Bali được, Juun rủ đi du lịch cùng gia đình mình; từng ngồi cafe tâm sự 3 tiếng. Mã 1551 (15 / 51).
+- Carmen & Ian: Kawaiiz. Ian an ủi Carmen khi bị lỗi âm thanh ở Gayo Daejeon 2025; khen nhau hết lời khi trang điểm gyaru. Mã 1771 (17 / 71).
+- Carmen & Ye-on: Eldest Makz / MadMakz (chị cả + em út). Trước debut, mỗi lần Carmen muốn bỏ cuộc Ye-on đều cổ vũ. Mã 1881 (18 / 81).
+- Carmen & Yuha: Menuz. Mã 1331 (13 / 31).
+- Yuha & Stella: NyuTellaz. Cùng sinh 2007, chưa từng cãi lớn, cả hai sợ phim kinh dị. Mã 3443 (34 / 43).
+- Yuha & Juun: Chestnutz / Hameong-jjumeong (Yuha có biệt danh "Ha-meong" vì giống cún). Mã 3553 (35 / 53).
+- Yuha & A-na: HaNaz (Ha + Na). Yuha là bias của A-na từ thời mới debut: A-na thả thính liên tục, Yuha thì "lạnh lùng"; Ian trêu A-na bám dính, Yuha than "càng ngày càng khó đỡ"; hình nền điện thoại của A-na là ảnh hai người thời trainee, từ trước debut tới giờ chưa đổi; trên Running Man A-na lo bảo vệ Yuha. Cùng làm MC đặc biệt Show! Music Core (tập 937); live Weverse chung 13/07/2026. Mã 3663 (36 / 63).
+- Yuha & Ian: Haiz. Mã 3773 (37 / 73).
+- Yuha & Ye-on: RamYeon / Ham Cheese. Mã 3883 (38 / 83).
+- Stella & Juun: MyMiz / Jutella. Mã 4554 (45 / 54).
+- Stella & A-na: Kangoniz / Ace. Hay bị tưởng là không thân nhưng thật ra thân "huyền thoại", tâm sự sâu nhất từ thời trainee. Mã 4664 (46 / 64).
+- Stella & Ian: DaJeongz (Da từ Dahyun + Jeong từ Jeong Ian; 다정 còn nghĩa "dịu dàng"). Thân mà hay cãi, tự nhận là hai người hay dỗi nhất nhóm; MC đặc biệt Inkigayo (tập 1301). Mã 4774 (47 / 74).
+- Stella & Ye-on: Lionz / Donghwaz ("truyện cổ tích", vì đứng cạnh nhau như bước ra từ truyện). Mã 4884 (48 / 84).
+- Juun & A-na: PattBangz / 08z (cùng sinh 2008). Mã 5665 (56 / 65).
+- Juun & Ian: Jjuinggeomz. Mã 5775 (57 / 75).
+- Juun & Ye-on: Haembbangz (ảnh chung trông như 2 con hamster). Mã 5885 (58 / 85).
+- A-na & Ian: Ajeongz / Aian (Ian thích tên này) / Sungsungiz. Cặp hài lầy nhất nhóm, Jiwoo nói hai đứa sinh ra để làm diễn viên hài; vào công ty cách nhau 1 ngày, đi chung từ thời trainee dù được khen hay bị mắng; Ian là con một nên lưu số A-na là "chị"; A-na chịu mọi trò đùa của Ian. Mã 6776 (67 / 76).
+- A-na & Ye-on: YeYuz / Favoritez / Onsungi. A-na là bias của Ye-on. Mã 6886 (68 / 86).
+- Ian & Ye-on: Eungeungz / Maknaez (tên đều bắt đầu bằng ㅇ). Cùng phòng lúc mới debut. Mã 7887 (78 / 87).
 - Bộ ba: Yanggalaez (Yuha, Stella, Ian): hay cãi nhau nhất nhóm; Action Shinz (Jiwoo, Juun, A-na): cảnh hành động MV "Focus"; Haichyu (Yuha, Ian, Jiwoo): MC đặc biệt M Countdown tập 917; Byeolnayu (Stella, A-na, Yuha): MC đặc biệt Show! Music Core tập 953; Jang-gi-yeonsaengz (Jiwoo, Yuha, Juun): làm trainee lâu nhất; Clicks (Stella, Juun, Ian): hay quay short/challenge.
 - Duo live trên Weverse: lần đầu (~06/2026) là Jiwoo & A-na, Ian & Stella, Carmen & Ye-on, Yuha & Juun; sau đó có Yuha & A-na (HaNaz, 13/07/2026). Duo khác chưa thấy nguồn thì đừng khẳng định.
 - Line: Unnie line (Carmen, Jiwoo, Yuha, Stella), Maknae line (Juun, A-na, Ian, Ye-on), Vocal line (Carmen, Yuha, Stella, Ye-on), Rapper line (Jiwoo, Juun, A-na, Ian).

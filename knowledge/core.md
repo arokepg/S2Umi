@@ -12,7 +12,8 @@ Sửa xong thì push lên GitHub; Railway tự deploy lại.
 - Tên nhóm: H2H, Hatuha (하투하, cách báo Hàn và chính các thành viên gọi tắt), "Hachu" là gọi fan (S2U), không phải nhóm
 - "Tù Tì Hatuha": tên Vietsub của web show giải trí của nhóm (có tập "Đại chiến siêu năng lực" xé bảng tên kiểu Running Man)
 - Đánh số thành viên theo tuổi: 1 Carmen, 2 Jiwoo, 3 Yuha, 4 Stella, 5 Juun, 6 A-na, 7 Ian, 8 Ye-on.
-  Mã cặp kiểu XYYX: 3663 = Yuha & A-na (HaNaz), 4774 = Stella & Ian (DaJeongz), 2552 = Jiwoo & Juun (Ujuz)...
+  Mã cặp viết kiểu XY, YX hay XYYX đều được: 36 = 63 = 3663 = Yuha & A-na (HaNaz), 4774 = Stella & Ian (DaJeongz),
+  2552 = Jiwoo & Juun (Ujuz), 1221 = Carmen & Jiwoo, 6776 = A-na & Ian (Aian)... (mã của từng cặp có trong phần duo)
 - Jiwoo là trưởng nhóm; Carmen là chị cả; Ye-on là em út (bé út, maknae)
 - Unnie line: Carmen, Jiwoo, Yuha, Stella. Maknae line: Juun, A-na, Ian, Ye-on
 
