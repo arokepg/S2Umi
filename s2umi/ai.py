@@ -27,12 +27,16 @@ class AIClient:
         for question, answer in turns:
             messages += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         messages.append({"role": "user", "content": user})
+        # gpt-oss reasons before answering and the reasoning counts against max_tokens: on "medium"
+        # it can use up the whole budget and return empty content. Other models reject this param.
+        extra = {"reasoning_effort": "low"} if "gpt-oss" in self.model else {}
         try:
             resp = await self._client.chat.completions.create(
                 model=self.model,
                 messages=messages,
                 max_tokens=self.max_tokens,
                 temperature=0.6,
+                **extra,
             )
         except groq.RateLimitError as e:
             raise AIError("rate_limit", str(e)) from e
