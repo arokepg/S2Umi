@@ -134,3 +134,62 @@ def merge(items: list[Headline], limit: int) -> list[Headline]:
             seen.add(h.link)
             out.append(h)
     return out[:limit]
+
+
+# ---------- music-show win detection ----------
+
+# show id → (display name, aliases as they appear in EN/KO headlines)
+MUSIC_SHOWS = {
+    "music_bank": ("Music Bank", ("music bank", "뮤직뱅크", "뮤뱅")),
+    "m_countdown": ("M Countdown", ("m countdown", "엠카운트다운", "엠카")),
+    "show_champion": ("Show Champion", ("show champion", "쇼챔피언", "쇼챔")),
+    "music_core": ("Show! Music Core", ("music core", "음악중심")),
+    "inkigayo": ("Inkigayo", ("inkigayo", "인기가요")),
+    "the_show": ("The Show", ("the show", "더쇼")),
+}
+WIN_QUERIES = [
+    ('"Hearts2Hearts" win', "hl=en-US&gl=US&ceid=US:en"),
+    ("하츠투하츠 1위", "hl=ko&gl=KR&ceid=KR:ko"),
+]
+_WIN_RE = re.compile(r"\bwins?\b")
+
+
+def win_show(title: str) -> str | None:
+    """Show id if the headline says Hearts2Hearts won a music show, else None.
+    The group must be the winner, not just listed among performers:
+    EN "Watch: Hearts2Hearts Takes 1st Win For ... On "M Countdown"" → m_countdown
+    EN "KickFlip Takes 1st Win ...; Performances By Hearts2Hearts" → None
+    KO needs 하츠투하츠 + 1위/트로피 + a show name (bare 1위 is also used for charts/polls)."""
+    t = title.lower()
+    if "hearts2hearts" in t:
+        # text after the group's name, up to "; Performances By ..."
+        tail = t[t.index("hearts2hearts"):].split(";")[0]
+        if not _WIN_RE.search(tail):
+            return None
+    elif "하츠투하츠" in t:
+        tail = t
+        if "1위" not in t and "트로피" not in t:
+            return None
+    else:
+        return None
+    for show_id, (_, aliases) in MUSIC_SHOWS.items():
+        if any(a in tail for a in aliases):
+            return show_id
+    return None
+
+
+async def fetch_wins() -> list[tuple[str, Headline]]:
+    """(show id, headline) for every win headline across WIN_QUERIES + Soompi."""
+    urls = [f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&{f}" for q, f in WIN_QUERIES]
+    urls.append(SITE_FEEDS[0][1])  # Soompi posts "Watch: X Takes Nth Win" for every show
+    results = await asyncio.gather(*(_get(u) for u in urls), return_exceptions=True)
+    wins = []
+    for r in results:
+        if isinstance(r, BaseException):
+            continue
+        try:
+            items = parse_feed(r, 30, default_source="Soompi")
+        except ET.ParseError:
+            continue
+        wins += [(show, h) for h in items if (show := win_show(h.title))]
+    return wins

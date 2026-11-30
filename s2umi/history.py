@@ -51,7 +51,7 @@ def build_user_prompt(transcript: str, request: str) -> str:
     return f"{transcript}\n\n<request>\n{request}\n</request>"
 
 
-def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: int = 1500) -> list[tuple[str, str]]:
+def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: int = 3000) -> list[tuple[str, str]]:
     """chain: (question, bot answer) pairs, oldest first. Keeps the newest max_turns,
     wraps questions like build_user_prompt does and trims long answers to save tokens."""
     out = []
@@ -60,3 +60,19 @@ def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: 
         a = answer if len(answer) <= answer_chars else answer[: answer_chars - 1] + "…"
         out.append((q, a))
     return out
+
+
+_URL_RE = re.compile(r"https?://[^\s<>()\[\]\"'*`|]+")
+
+
+def shared_links(answer: str, chain: list[tuple[str, str]], limit: int = 3) -> list[str]:
+    """URLs in the new answer that also appeared in an earlier bot answer of the chain.
+    Used to post them as plain links (Discord then shows the YouTube player / article preview).
+    Only previously shown links pass, so the model can't invent or inject new ones."""
+    known = {u.rstrip(".,!?:;") for _, prev in chain for u in _URL_RE.findall(prev)}
+    out = []
+    for u in _URL_RE.findall(answer):
+        u = u.rstrip(".,!?:;")
+        if u in known and u not in out:
+            out.append(u)
+    return out[:limit]

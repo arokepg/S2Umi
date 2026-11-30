@@ -4,14 +4,16 @@ import itertools
 import logging
 import re
 import time
+from datetime import timedelta
 
 import discord
 from discord import app_commands
+from discord.ext import tasks
 
 from .ai import AIClient, AIError
 from .config import Config
-from .history import Msg, build_transcript, build_turns, build_user_prompt
-from .news import H2H_KEYWORDS, SMTOWN_CHANNEL_ID, fetch_headlines, fetch_site_articles, fetch_videos, merge, news_lang
+from .history import Msg, build_transcript, build_turns, build_user_prompt, shared_links
+from .news import H2H_KEYWORDS, MUSIC_SHOWS, fetch_wins, SMTOWN_CHANNEL_ID, fetch_headlines, fetch_site_articles, fetch_videos, merge, news_lang
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +50,10 @@ class S2Umi(discord.Client):
         self.tree = app_commands.CommandTree(self)
         # ponytail: in-memory per-user cooldown, resets on restart; fine for one process
         self._last_used: dict[int, float] = {}
+        # ponytail: in-memory win dedupe (show id → win time); the first check after a start only
+        # records existing wins, so restarts don't re-announce. A win reported while the bot is down is skipped.
+        self._wins_seen: dict[str, list] = {}
+        self._wins_primed = False
 
     # ---------- lifecycle ----------
 
@@ -78,6 +84,54 @@ class S2Umi(discord.Client):
         # ponytail: global sync on every start; fine for one bot, Discord rate-limits only heavy use
         synced = await tree.sync()
         log.info("Synced %d slash commands", len(synced))
+
+        if self.config.win_alert_channel_id:
+            self.win_loop.change_interval(minutes=self.config.win_check_minutes)
+            self.win_loop.start()
+            log.info("Win alerts → channel %s every %d min", self.config.win_alert_channel_id, self.config.win_check_minutes)
+
+    # ---------- music-show win alerts ----------
+
+    @tasks.loop(minutes=30)
+    async def win_loop(self) -> None:
+        try:
+            wins = await fetch_wins()
+        except Exception as e:  # never let the loop die
+            log.error("Win check failed: %r", e)
+            return
+        fresh = []
+        now = discord.utils.utcnow()
+        for show, h in sorted(wins, key=lambda w: w[1].published):
+            seen = self._wins_seen.setdefault(show, [])
+            # several outlets report the same win over ~2 days: one announcement per show per 3 days
+            if any(abs(h.published - t) < timedelta(days=3) for t in seen):
+                continue
+            seen.append(h.published)
+            if self._wins_primed and now - h.published < timedelta(days=2):
+                fresh.append((show, h))
+        self._wins_primed = True
+        if not fresh:
+            return
+        channel = self.get_channel(self.config.win_alert_channel_id)
+        if channel is None:
+            log.warning("WIN_ALERT_CHANNEL_ID %s not found / not visible", self.config.win_alert_channel_id)
+            return
+        for show, h in fresh:
+            name = MUSIC_SHOWS[show][0]
+            title = discord.utils.escape_markdown(h.title).replace("[", "(").replace("]", ")")
+            embed = make_embed(
+                f"🏆 **Chúc mừng Hearts2Hearts giành cúp trên {name}!** 🎉\n"
+                f"S2U ơi ăn mừng thôi 💗✨ / Congrats on the {name} win!\n\n[{title}]({h.link})",
+                footer=f"S2Umi • {h.source}" if h.source else "S2Umi")
+            try:
+                await channel.send(embed=embed, allowed_mentions=NO_PINGS)
+                log.info("Announced %s win: %s", name, h.title)
+            except discord.HTTPException as e:
+                log.warning("Failed to post win alert: %s", e)
+
+    @win_loop.before_loop
+    async def _before_win_loop(self) -> None:
+        await self.wait_until_ready()
 
     async def on_ready(self) -> None:
         log.info("Logged in as %s (%s)", self.user, self.user.id)
@@ -261,8 +315,11 @@ class S2Umi(discord.Client):
             if lang:
                 embed = await self._news(lang, message.author.id)
             else:
-                embed = await self._answer(channel, message, request, message.author.id, await self._reply_chain(message))
-        await self._safe_send(message, embed=embed)
+                chain = await self._reply_chain(message)
+                embed = await self._answer(channel, message, request, message.author.id, chain)
+        # "mở video thứ 2" on a news answer: post those links as plain text so Discord shows the player
+        links = shared_links(embed.description or "", chain) if not lang else []
+        await self._safe_send(message, embed=embed, content="\n".join(links) or None)
 
     async def _safe_send(self, message: discord.Message, **kwargs) -> None:
         try:

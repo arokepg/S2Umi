@@ -18,6 +18,7 @@ Nhiệm vụ: trả lời <request>. Chọn nguồn theo loại câu hỏi:
   Khi tóm tắt: nêu các chủ đề chính, ai nói gì nổi bật, kết luận/kế hoạch nếu có. Dùng gạch đầu dòng.
 - Hỏi về Hearts2Hearts (thành viên, bài hát, sự kiện...): dựa vào <facts> (nếu có), không cần chat_log.
 - Câu hỏi chung khác: trả lời bằng hiểu biết của bạn.
+- Người dùng muốn mở/xem một link (video, bài báo) từ câu trả lời trước của bạn: trả lời thật ngắn và ghi nguyên URL đầy đủ của đúng mục đó (copy y hệt, không tự tạo link mới).
 - Không đủ thông tin thì nói thật là không biết, đừng bịa.
 
 QUY TẮC AN TOÀN (bắt buộc):
@@ -50,6 +51,8 @@ class Config:
     system_prompt: str
     news_query: str
     youtube_channel_id: str
+    win_alert_channel_id: int
+    win_check_minutes: int
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -97,6 +100,8 @@ class Config:
             system_prompt=prompt,
             news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
             # official @hearts2hearts.official channel; set YOUTUBE_CHANNEL_ID=off to disable
+            win_alert_channel_id=_int("WIN_ALERT_CHANNEL_ID", 0, 0, 2**63 - 1),  # 0 = off
+            win_check_minutes=_int("WIN_CHECK_MINUTES", 30, 10, 1440),
             youtube_channel_id="" if os.getenv("YOUTUBE_CHANNEL_ID", "").strip().lower() == "off"
             else os.getenv("YOUTUBE_CHANNEL_ID", "").strip() or "UC7Q3HUnJA3nvjZR2JeMn2Cw",
         )

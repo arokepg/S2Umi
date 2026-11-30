@@ -1,5 +1,5 @@
 """Self-check: python test_news.py"""
-from s2umi.news import H2H_KEYWORDS, Headline, merge, news_lang, parse_feed, parse_youtube
+from s2umi.news import win_show, H2H_KEYWORDS, Headline, merge, news_lang, parse_feed, parse_youtube
 
 # routing: news keywords only, summaries stay summaries
 assert news_lang("tin tức mới nhất") == "vi"
@@ -51,5 +51,19 @@ d = lambda day: datetime(2026, 11, day, tzinfo=timezone.utc)
 m = merge([Headline("a", "L1", "", d(1)), Headline("b", "L2", "", d(3)), Headline("a again", "L1", "", d(2))], 5)
 assert [h.link for h in m] == ["L2", "L1"]
 assert len(merge(m, 1)) == 1
+
+# music-show win detection: H2H must be the winner, a show must be named
+W = {
+    'Watch: Hearts2Hearts Takes 1st Win For "Lemon Tang" On "M Countdown"; Performances By SEVENTEEN': "m_countdown",
+    "Hearts2Hearts wins on this week's 'Show Champion' with \"Lemon Tang\"": "show_champion",
+    'Watch: KickFlip Takes 1st Win For "Puzzle Piece" On "Music Bank"; Performances By Hearts2Hearts': None,
+    "Hearts2Hearts Win Worldwide Fans' Choice award": None,
+    "Hearts2Hearts celebrate comeback with first music show win": None,
+    "하츠투하츠, '엠카운트다운' 1위…'레몬탱' 첫 트로피": "m_countdown",
+    "하츠투하츠, 신곡 Lemon Tang 음반 차트 1위 직행": None,
+    "하츠투하츠 이안, 흑발이 잘 어울리는 여돌 1위": None,
+}
+for title, want in W.items():
+    assert win_show(title) == want, (title, win_show(title))
 
 print("ok")
