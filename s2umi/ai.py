@@ -15,10 +15,12 @@ class AIError(Exception):
 
 
 class AIClient:
-    def __init__(self, api_key: str, model: str, max_tokens: int):
+    def __init__(self, api_key: str, model: str, max_tokens: int, fallback_model: str = ""):
         # ponytail: SDK's built-in retries (2, with backoff) handle transient 429/5xx
         self._client = groq.AsyncGroq(api_key=api_key, timeout=60, max_retries=2)
         self.model = model
+        # Groq quotas are per model: when the main model's daily tokens run out, a smaller one still answers
+        self.fallback_model = fallback_model if fallback_model != model else ""
         self.max_tokens = max_tokens
 
     async def ask(self, system: str, user: str, turns: list[tuple[str, str]] = ()) -> str:
@@ -27,12 +29,21 @@ class AIClient:
         for question, answer in turns:
             messages += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         messages.append({"role": "user", "content": user})
+        try:
+            return await self._ask(self.model, messages)
+        except AIError as e:
+            if e.kind != "rate_limit" or not self.fallback_model:
+                raise
+            log.warning("%s rate limited, falling back to %s", self.model, self.fallback_model)
+            return await self._ask(self.fallback_model, messages)
+
+    async def _ask(self, model: str, messages: list[dict]) -> str:
         # gpt-oss reasons before answering and the reasoning counts against max_tokens: on "medium"
         # it can use up the whole budget and return empty content. Other models reject this param.
-        extra = {"reasoning_effort": "low"} if "gpt-oss" in self.model else {}
+        extra = {"reasoning_effort": "low"} if "gpt-oss" in model else {}
         try:
             resp = await self._client.chat.completions.create(
-                model=self.model,
+                model=model,
                 messages=messages,
                 max_tokens=self.max_tokens,
                 temperature=0.6,

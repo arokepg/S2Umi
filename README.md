@@ -41,12 +41,13 @@ cp .env.example .env
 | `GROQ_API_KEY` | — | Groq key (bắt buộc) |
 | `ALLOWED_CHANNEL_IDS` | trống | Để trống thì bot hoạt động ở mọi kênh, mọi server mà nó thấy. Nếu muốn giới hạn, điền danh sách ID kênh cách nhau bằng dấu phẩy (thread bên trong cũng được tính). Lấy ID: bật Developer Mode, chuột phải vào kênh và chọn Copy Channel ID |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | Model AI |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Model dự phòng khi model chính hết lượt (mỗi model có quota riêng); `off` để tắt |
 | `HISTORY_LIMIT` | `100` | Số tin nhắn đọc (1–200) |
 | `COOLDOWN_SECONDS` | `30` | Thời gian chờ giữa 2 lần hỏi của mỗi người |
 | `MAX_CONTEXT_CHARS` | `12000` | Giới hạn độ dài ngữ cảnh gửi lên AI (giữ dưới giới hạn TPM của free tier) |
 | `MAX_RESPONSE_TOKENS` | `800` | Độ dài tối đa câu trả lời |
 | `SYSTEM_PROMPT` / `SYSTEM_PROMPT_FILE` | persona có sẵn | Ghi đè tính cách bot |
-| `KNOWLEDGE_FILE` | `knowledge.md` | File thông tin về Hearts2Hearts được đưa vào prompt |
+| `KNOWLEDGE_DIR` | `knowledge` | Thư mục thông tin về Hearts2Hearts; bot chỉ gửi phần câu hỏi cần |
 | `YOUTUBE_CHANNEL_ID` | kênh `@hearts2hearts.official` | Kênh YouTube hiện trong tin tức. Đặt `off` để tắt |
 | `WIN_ALERT_CHANNEL_ID` | trống (tắt) | ID kênh để bot tự đăng "🏆 Chúc mừng H2H giành cúp" khi có tin thắng show âm nhạc (Music Bank, M Countdown, Show Champion, Music Core, Inkigayo, The Show) |
 | `WIN_CHECK_MINUTES` | `30` | Bao lâu kiểm tra tin thắng cúp một lần |
@@ -63,7 +64,7 @@ python -m s2umi
 Self-check (không cần token):
 
 ```bash
-python test_history.py && python test_news.py && python test_bot.py
+python test_history.py && python test_news.py && python test_bot.py && python test_knowledge.py
 ```
 
 ## Thông báo thắng cúp
@@ -72,7 +73,7 @@ python test_history.py && python test_news.py && python test_bot.py
 
 ## Cập nhật thông tin Hearts2Hearts
 
-Model AI được huấn luyện trước khi nhóm debut (2025) nên không biết nhiều về H2H. Bot dùng [knowledge.md](knowledge.md) làm nguồn chính: sửa file (thành viên, bài hát, lịch diễn), push lên GitHub, Railway tự deploy. Comment `<!-- -->` trong file không được gửi cho AI. Giữ file ngắn (dưới ~4000 ký tự) để tiết kiệm token.
+Model AI được huấn luyện trước khi nhóm debut (2025) nên không biết nhiều về H2H. Bot dùng thư mục [knowledge/](knowledge) làm nguồn chính, chia theo chủ đề: `core.md` (luôn gửi: thông tin chính, cách gọi, mã số thành viên), `members.md`, `duos.md`, `music.md` (chỉ gửi khi câu hỏi nhắc tới). Nhờ vậy câu tóm tắt chỉ tốn khoảng một nửa token. Sửa file rồi push lên GitHub, Railway tự deploy. Comment `<!-- -->` trong file không được gửi cho AI.
 
 Nếu slash command không hiện: đợi vài phút sau khi bot khởi động, hoặc mời lại bot với scope `applications.commands`.
 
@@ -119,7 +120,7 @@ s2umi/
   ai.py         # Groq client, chuẩn hoá lỗi (rate limit / auth / api)
   history.py    # lọc, làm sạch, cắt ngắn tin nhắn thành transcript
   news.py       # tin tức từ Google News, Soompi, Koreaboo + video YouTube (RSS)
-knowledge.md    # thông tin H2H đã kiểm chứng, đưa vào prompt
+knowledge/      # thông tin H2H chia theo chủ đề, bot chọn phần cần gửi
   bot.py        # xử lý mention, allowlist, cooldown, quyền, embed
 ```
 

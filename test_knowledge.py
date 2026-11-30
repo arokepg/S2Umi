@@ -1,0 +1,34 @@
+"""Self-check for s2umi.knowledge: python test_knowledge.py"""
+from pathlib import Path
+
+from s2umi.history import build_user_prompt, parse_duos
+from s2umi.knowledge import code_hints, facts_block, load, pick
+
+sections = load(Path(__file__).parent / "knowledge")
+assert set(sections) == {"core", "members", "duos", "music"}, sections.keys()
+assert all("<!--" not in t for t in sections.values())
+duos = parse_duos(sections["duos"])
+assert duos["hanaz"] == "HaNaz = Yuha & A-na"
+
+# routing: summaries pay only for core
+assert pick(sections, "", duos) == ["core"]
+assert pick(sections, "tóm tắt tin nhắn giúp mình", duos) == ["core"]
+assert "duos" in pick(sections, "3663 có real ko", duos)
+assert "duos" in pick(sections, "hanaz có real ko", duos)
+assert "duos" in pick(sections, "Yuha với A-na thân không", duos)
+assert pick(sections, "Ye-on sinh năm nào", duos) == ["core", "members"]
+assert "music" in pick(sections, "bài debut là gì", duos)
+assert "music" in pick(sections, "Rude! có gì hay", duos)
+assert "ian" not in [n for n in pick(sections, "tóm tắt cuộc trò chuyện", duos)]  # "trò" isn't a member
+
+# number codes: age order, either direction, unknown digits ignored
+assert code_hints("3663 có real ko", duos) == ["3663 = Yuha (3) & A-na (6) = HaNaz"]
+assert code_hints("6336", duos) == ["6336 = A-na (6) & Yuha (3) = HaNaz"]
+assert code_hints("4774 với 2552", duos) == ["4774 = Stella (4) & Ian (7) = DaJeongz", "2552 = Jiwoo (2) & Juun (5) = WooJu"]
+assert code_hints("1234 1991 3333 13663", duos) == []
+
+p = build_user_prompt("<chat_log>\n</chat_log>", "4774 là ai", duos=duos)
+assert "4774 = Stella (4) & Ian (7) = DaJeongz" in p, p
+
+assert facts_block(sections, ["core"]).startswith("\n\n<facts>\n## Nhóm") and facts_block(sections, []) == ""
+print("ok")
