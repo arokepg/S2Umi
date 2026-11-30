@@ -12,6 +12,7 @@ Discord AI bot dễ thương cho cộng đồng S2U (fan Hearts2Hearts). Tag `@S
 | `@S2Umi tin tức` / `@S2Umi có tin gì mới không` | Tin mới nhất về Hearts2Hearts: Google News (tiếng Việt), Soompi, Koreaboo, và video mới trên YouTube (kênh H2H + video H2H trên SMTOWN) |
 | `@S2Umi news` | Tin mới nhất bằng tiếng Anh |
 | *Reply* vào câu trả lời của S2Umi | Hỏi tiếp, bot nhớ tối đa 3 lượt trước trong chuỗi reply |
+| *Reply* vào tin tức: `mở video youtube đầu tiên` | Bot gửi đúng link đó, Discord hiện luôn trình phát video / preview bài báo |
 | `/tomtat` | Tóm tắt (slash command) |
 | `/hoi cau_hoi:...` | Hỏi bất cứ gì |
 | `/tintuc [ngon_ngu]` | Tin tức, chọn Tiếng Việt / English |
@@ -47,6 +48,8 @@ cp .env.example .env
 | `SYSTEM_PROMPT` / `SYSTEM_PROMPT_FILE` | persona có sẵn | Ghi đè tính cách bot |
 | `KNOWLEDGE_FILE` | `knowledge.md` | File thông tin về Hearts2Hearts được đưa vào prompt |
 | `YOUTUBE_CHANNEL_ID` | kênh `@hearts2hearts.official` | Kênh YouTube hiện trong tin tức. Đặt `off` để tắt |
+| `WIN_ALERT_CHANNEL_ID` | trống (tắt) | ID kênh để bot tự đăng "🏆 Chúc mừng H2H giành cúp" khi có tin thắng show âm nhạc (Music Bank, M Countdown, Show Champion, Music Core, Inkigayo, The Show) |
+| `WIN_CHECK_MINUTES` | `30` | Bao lâu kiểm tra tin thắng cúp một lần |
 | `NEWS_QUERY` | `"Hearts2Hearts" OR 하츠투하츠` | Từ khoá tìm trên Google News |
 
 ## 4. Chạy local
@@ -62,6 +65,10 @@ Self-check (không cần token):
 ```bash
 python test_history.py && python test_news.py && python test_bot.py
 ```
+
+## Thông báo thắng cúp
+
+Đặt `WIN_ALERT_CHANNEL_ID` (chuột phải kênh → Copy Channel ID) trong Railway Variables. Mỗi 30 phút bot đọc Google News (EN/KR) và Soompi. Khi có tiêu đề kiểu "Hearts2Hearts Takes 1st Win On M Countdown", bot đăng lời chúc mừng kèm link. Mỗi show chỉ báo 1 lần dù nhiều báo cùng đưa tin. Không tốn quota Groq. Lần kiểm tra đầu tiên sau khi khởi động chỉ ghi nhận các tin cũ, không đăng, nên deploy lại không bị đăng trùng. Bot cần quyền Send Messages + Embed Links ở kênh đó.
 
 ## Cập nhật thông tin Hearts2Hearts
 

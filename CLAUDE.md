@@ -16,6 +16,9 @@ Discord AI bot for the S2U (Hearts2Hearts fan) community. Tag `@S2Umi` → bot r
 - `s2umi/bot.py`: `discord.Client` + `app_commands.CommandTree`. Three entry points share `_gate()` (perms → allowlist → cooldown) and the actions `_answer()` / `_news()` (return an embed, never raise; refund cooldown on our errors):
   - `on_message`: mention (user OR bot's managed role) or reply to a bot message (cached `resolved` only, never fetch per reply) → `_reply_chain()` walks up to 3 Q/A turns.
   - Slash `/tomtat`, `/hoi`, `/tintuc` in `setup_hook` (synced globally on start) → `_slash()` (ephemeral errors, `defer` then followup).
+- Win alerts: `news.win_show(title)` (pure, H2H must be the winner: name before "win", before any "; Performances By"; KO needs 하츠투하츠 + 1위/트로피 + show name) → `bot.win_loop` (`tasks.loop`, only if `WIN_ALERT_CHANNEL_ID`): first run primes, then 1 post per show per 3 days, wins older than 2 days ignored. In-memory state.
+- Link follow-ups: on a reply, `history.shared_links()` posts URLs from the answer as plain content (Discord unfurls YouTube) but ONLY URLs that appeared in earlier bot answers of the chain, never model-invented ones.
+- Reddit is not used: unauthenticated RSS returns 429, and no H2H subreddit was found.
 - `knowledge.md`: verified H2H facts; edit this, not the prompt, when the group's info changes. Copied into the Docker image.
 
 ## Rules
