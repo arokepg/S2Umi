@@ -11,7 +11,7 @@ from discord import app_commands
 from .ai import AIClient, AIError
 from .config import Config
 from .history import Msg, build_transcript, build_turns, build_user_prompt
-from .news import fetch_headlines, fetch_videos, news_lang
+from .news import H2H_KEYWORDS, SMTOWN_CHANNEL_ID, fetch_headlines, fetch_site_articles, fetch_videos, merge, news_lang
 
 log = logging.getLogger(__name__)
 
@@ -144,25 +144,37 @@ class S2Umi(discord.Client):
         turns = f" • 💬 lượt {len(chain) + 1}" if chain else ""
         return make_embed(answer, footer=f"S2Umi • đọc {used} tin nhắn{turns} • reply để hỏi tiếp")
 
-    async def _news(self, lang: str, user_id: int) -> discord.Embed:
-        jobs = [fetch_headlines(self.config.news_query, lang)]
+    async def _videos(self) -> list:
+        """Official H2H channel + SMTOWN uploads that name the group, merged."""
+        jobs = [fetch_videos(SMTOWN_CHANNEL_ID, 5, H2H_KEYWORDS)]
         if self.config.youtube_channel_id:
             jobs.append(fetch_videos(self.config.youtube_channel_id))
         results = await asyncio.gather(*jobs, return_exceptions=True)
+        ok = [r for r in results if not isinstance(r, BaseException)]
+        if not ok:
+            raise results[0]
+        return merge([h for r in ok for h in r], 5)
+
+    async def _news(self, lang: str, user_id: int) -> discord.Embed:
+        results = await asyncio.gather(
+            fetch_headlines(self.config.news_query, lang, 4), fetch_site_articles(4), self._videos(),
+            return_exceptions=True)
         for r in results:
-            if isinstance(r, BaseException):  # network / HTTP / bad XML: that feed is unavailable
+            if isinstance(r, BaseException):  # network / HTTP / bad XML: that source is unavailable
                 log.error("News fetch failed: %r", r)
-        news, videos = (results + [[]])[:2]
-        news = [] if isinstance(news, BaseException) else news
-        videos = [] if isinstance(videos, BaseException) else videos
         if all(isinstance(r, BaseException) for r in results):
             self._last_used.pop(user_id, None)
             return error_embed("Ui, mình chưa lấy được tin tức lúc này 😵 Thử lại sau nhé! / Couldn't fetch news, try again later.")
-        if not news and not videos:
+        news, sites, videos = ([] if isinstance(r, BaseException) else r for r in results)
+        if not (news or sites or videos):
             return make_embed("Chưa thấy tin mới nào 🥺 / No news found.")
 
         vi = lang == "vi"
-        sections = [("📰 Báo chí" if vi else "📰 Articles", news), ("▶️ YouTube chính thức" if vi else "▶️ Official YouTube", videos)]
+        sections = [
+            ("📰 Báo chí" if vi else "📰 Articles", news),
+            ("💫 Trang K-pop" if vi else "💫 K-pop sites", sites),
+            ("▶️ YouTube (H2H + SMTOWN)", videos),
+        ]
         body = "📰 Tin mới về Hearts2Hearts nè 💗" if vi else "📰 Latest Hearts2Hearts news 💗"
         for name, items in sections:
             if not items:
@@ -177,7 +189,7 @@ class S2Umi(discord.Client):
                     break
                 block += line
             body += block
-        return make_embed(body, footer="S2Umi • Google News + YouTube")
+        return make_embed(body, footer="S2Umi • Google News · Soompi · Koreaboo · YouTube")
 
     # ---------- mention / reply path ----------
 
