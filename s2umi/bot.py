@@ -9,6 +9,7 @@ import discord
 from .ai import AIClient, AIError
 from .config import Config
 from .history import Msg, build_transcript, build_user_prompt
+from .news import fetch_headlines, news_lang
 
 log = logging.getLogger(__name__)
 
@@ -99,6 +100,10 @@ class S2Umi(discord.Client):
         if own_role is not None:
             request = request.replace(own_role.mention, "")
         request = request.strip()
+        lang = news_lang(request)
+        if lang:
+            await self._send_news(message, lang)
+            return
         try:
             async with channel.typing():
                 history = [
@@ -124,6 +129,32 @@ class S2Umi(discord.Client):
 
         await self._safe_send(message, embed=make_embed(
             answer, footer=f"S2Umi • đọc {used} tin nhắn • {self.config.groq_model}"))
+
+    async def _send_news(self, message: discord.Message, lang: str) -> None:
+        try:
+            async with message.channel.typing():
+                headlines = await fetch_headlines(self.config.news_query, lang)
+        except Exception as e:  # network / HTTP / bad XML: all mean "feed unavailable"
+            log.error("News fetch failed: %s", e)
+            self._last_used.pop(message.author.id, None)
+            await self._safe_send(message, embed=make_embed(
+                "Ui, mình chưa lấy được tin tức lúc này 😵 Thử lại sau nhé! / Couldn't fetch news, try again later.",
+                color=ERROR_COLOR))
+            return
+        if not headlines:
+            await self._safe_send(message, embed=make_embed("Chưa thấy tin mới nào 🥺 / No news found."))
+            return
+        lines = []
+        for h in headlines:
+            title = discord.utils.escape_markdown(h.title).replace("[", "(").replace("]", ")")
+            meta = " · ".join(x for x in (h.source, f"{h.published:%d/%m}" if h.published.year > 1 else "") if x)
+            line = f"• [{title}]({h.link})\n  *{discord.utils.escape_markdown(meta)}*"
+            if sum(len(x) + 1 for x in lines) + len(line) > EMBED_LIMIT - 200:  # never cut a link in half
+                break
+            lines.append(line)
+        heading = "📰 Tin mới về Hearts2Hearts nè 💗" if lang == "vi" else "📰 Latest Hearts2Hearts news 💗"
+        await self._safe_send(message, embed=make_embed(
+            heading + "\n\n" + "\n".join(lines), footer="S2Umi • Google News"))
 
     async def _safe_send(self, message: discord.Message, **kwargs) -> None:
         try:
