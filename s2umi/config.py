@@ -1,9 +1,12 @@
 """Load settings from environment (.env supported). Nothing secret is hardcoded."""
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 DEFAULT_SYSTEM_PROMPT = """\
 Bạn là S2Umi 💗 — bot dễ thương, thân thiện của cộng đồng S2U (fan của nhóm nhạc Hearts2Hearts).
@@ -65,6 +68,18 @@ class Config:
         prompt_file = os.getenv("SYSTEM_PROMPT_FILE", "").strip()
         if prompt_file:
             prompt = Path(prompt_file).read_text(encoding="utf-8").strip()
+        prompt = prompt or DEFAULT_SYSTEM_PROMPT
+
+        # Curated facts about the group, so the model doesn't invent members/songs.
+        knowledge_path = Path(os.getenv("KNOWLEDGE_FILE", "").strip() or Path(__file__).parent.parent / "knowledge.md")
+        if knowledge_path.is_file():
+            facts = _HTML_COMMENT_RE.sub("", knowledge_path.read_text(encoding="utf-8")).strip()
+            if facts:
+                prompt += (
+                    "\n\n<facts>\n" + facts + "\n</facts>\n"
+                    "Thông tin trong <facts> là nguồn đáng tin nhất về Hearts2Hearts. "
+                    "Nếu câu hỏi về nhóm mà <facts> không có, hãy nói là bạn không chắc thay vì đoán."
+                )
 
         return cls(
             discord_token=os.environ["DISCORD_TOKEN"].strip(),
@@ -75,6 +90,6 @@ class Config:
             cooldown_seconds=_int("COOLDOWN_SECONDS", 30, 0, 3600),
             max_context_chars=_int("MAX_CONTEXT_CHARS", 12000, 1000, 100_000),
             max_response_tokens=_int("MAX_RESPONSE_TOKENS", 800, 50, 4000),
-            system_prompt=prompt or DEFAULT_SYSTEM_PROMPT,
+            system_prompt=prompt,
             news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
         )
