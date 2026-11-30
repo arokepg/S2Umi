@@ -1,0 +1,41 @@
+"""Thin async wrapper around Groq chat completions."""
+import logging
+
+import groq
+
+log = logging.getLogger(__name__)
+
+
+class AIError(Exception):
+    """kind: 'rate_limit' | 'auth' | 'api'"""
+
+    def __init__(self, kind: str, detail: str = ""):
+        super().__init__(f"{kind}: {detail}")
+        self.kind = kind
+
+
+class AIClient:
+    def __init__(self, api_key: str, model: str, max_tokens: int):
+        # ponytail: SDK's built-in retries (2, with backoff) handle transient 429/5xx
+        self._client = groq.AsyncGroq(api_key=api_key, timeout=60, max_retries=2)
+        self.model = model
+        self.max_tokens = max_tokens
+
+    async def ask(self, system: str, user: str) -> str:
+        try:
+            resp = await self._client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                max_tokens=self.max_tokens,
+                temperature=0.6,
+            )
+        except groq.RateLimitError as e:
+            raise AIError("rate_limit", str(e)) from e
+        except (groq.AuthenticationError, groq.PermissionDeniedError) as e:
+            raise AIError("auth", str(e)) from e
+        except groq.APIError as e:  # includes timeouts / connection errors / bad model
+            raise AIError("api", str(e)) from e
+        text = (resp.choices[0].message.content or "").strip()
+        if not text:
+            raise AIError("api", "empty response")
+        return text

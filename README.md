@@ -1,0 +1,111 @@
+# 💌 S2Umi
+
+Discord AI bot dễ thương cho cộng đồng S2U (fan Hearts2Hearts). Tag `@S2Umi` để bot đọc 100 tin nhắn gần nhất trong kênh và tóm tắt, hoặc hỏi bất cứ điều gì về cuộc trò chuyện. Hỗ trợ tiếng Việt và tiếng Anh, dùng Groq API (free tier).
+
+## Cách dùng
+
+| Bạn gõ | S2Umi làm |
+|---|---|
+| `@S2Umi` | Tóm tắt cuộc trò chuyện gần đây |
+| `@S2Umi mọi người đang bàn gì về comeback?` | Trả lời dựa trên ngữ cảnh chat |
+| `@S2Umi who suggested the fan event?` | Trả lời bằng tiếng Anh |
+
+AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường.
+
+## 1. Tạo bot Discord
+
+1. Vào https://discord.com/developers/applications, chọn **New Application**, rồi mở **Bot** và **Reset Token** để lấy `DISCORD_TOKEN`.
+2. Trong **Bot**, bật **Message Content Intent** (bắt buộc).
+3. Mở **OAuth2 → URL Generator**: scope `bot`, quyền **View Channels, Send Messages, Read Message History, Embed Links**. Mở URL đó để mời bot vào server.
+
+## 2. Lấy Groq API key
+
+Tạo key tại https://console.groq.com/keys. Danh sách model ở https://console.groq.com/docs/models. Nếu model mặc định bị gỡ, đổi `GROQ_MODEL`.
+
+## 3. Cấu hình
+
+```bash
+cp .env.example .env
+```
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `DISCORD_TOKEN` | — | Token bot (bắt buộc) |
+| `GROQ_API_KEY` | — | Groq key (bắt buộc) |
+| `ALLOWED_CHANNEL_IDS` | trống | Để trống thì bot hoạt động ở mọi kênh, mọi server mà nó thấy. Nếu muốn giới hạn, điền danh sách ID kênh cách nhau bằng dấu phẩy (thread bên trong cũng được tính). Lấy ID: bật Developer Mode, chuột phải vào kênh và chọn Copy Channel ID |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Model AI |
+| `HISTORY_LIMIT` | `100` | Số tin nhắn đọc (1–200) |
+| `COOLDOWN_SECONDS` | `30` | Thời gian chờ giữa 2 lần hỏi của mỗi người |
+| `MAX_CONTEXT_CHARS` | `12000` | Giới hạn độ dài ngữ cảnh gửi lên AI (giữ dưới giới hạn TPM của free tier) |
+| `MAX_RESPONSE_TOKENS` | `800` | Độ dài tối đa câu trả lời |
+| `SYSTEM_PROMPT` / `SYSTEM_PROMPT_FILE` | persona có sẵn | Ghi đè tính cách bot |
+
+## 4. Chạy local
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m s2umi
+```
+
+Self-check (không cần token):
+
+```bash
+python test_history.py
+```
+
+## 5. Triển khai
+
+### Railway
+1. Đẩy repo lên GitHub (`.env` đã nằm trong `.gitignore`).
+2. Trên Railway, chọn **New Project → Deploy from GitHub repo**. Railway sẽ tự dùng `Dockerfile`.
+3. Vào tab **Variables** và thêm các biến giống trong `.env`.
+4. Bot là worker nên không cần mở port hay domain.
+
+### Linux VPS (Docker)
+```bash
+docker build -t s2umi .
+docker run -d --name s2umi --restart unless-stopped --env-file .env s2umi
+```
+
+### Linux VPS (systemd)
+```ini
+# /etc/systemd/system/s2umi.service
+[Unit]
+Description=S2Umi Discord bot
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/s2umi
+ExecStart=/opt/s2umi/.venv/bin/python -m s2umi
+Restart=on-failure
+User=s2umi
+
+[Install]
+WantedBy=multi-user.target
+```
+```bash
+sudo systemctl enable --now s2umi
+```
+
+## Cấu trúc
+
+```
+s2umi/
+  __main__.py   # entrypoint
+  config.py     # đọc biến môi trường + persona mặc định
+  ai.py         # Groq client, chuẩn hoá lỗi (rate limit / auth / api)
+  history.py    # lọc, làm sạch, cắt ngắn tin nhắn thành transcript
+  bot.py        # xử lý mention, allowlist, cooldown, quyền, embed
+```
+
+## An toàn
+
+- Token và key chỉ đọc từ biến môi trường.
+- Chống prompt injection: lịch sử chat và câu hỏi được bọc trong `<chat_log>` / `<request>`. Tag giả do người dùng gõ sẽ bị xoá. System prompt dặn AI coi đó là dữ liệu, không phải lệnh.
+- Bot không thể ping ai (`AllowedMentions.none()`), và `@everyone` / `@here` bị vô hiệu hoá.
+- Bot báo rõ khi thiếu quyền Discord, khi bị rate limit, hoặc khi API lỗi. Lỗi phía bot không tính vào cooldown của người dùng.
+
+## Mở rộng sau
+
+Có thể thêm slash commands (chuyển sang `commands.Bot` + cogs), cấu hình riêng cho từng server, hay cache tóm tắt khi cần.

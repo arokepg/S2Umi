@@ -1,0 +1,30 @@
+# S2Umi
+
+Discord AI bot for the S2U (Hearts2Hearts fan) community. Tag `@S2Umi` → bot reads recent channel messages → Groq LLM → pastel embed reply (summary or answer). VI + EN.
+
+## Commands
+- Run: `.venv/bin/python -m s2umi` (needs `.env`, copy from `.env.example`)
+- Self-check: `.venv/bin/python test_history.py` (no tokens needed; prints `ok`)
+- Install: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- List Groq models on the account: `.venv/bin/python -c "import os,groq;from dotenv import load_dotenv;load_dotenv();print([m.id for m in groq.Groq(api_key=os.environ['GROQ_API_KEY']).models.list().data])"`
+
+## Layout
+- `s2umi/config.py`: all settings from env (`Config.from_env()`), default persona `DEFAULT_SYSTEM_PROMPT`. New setting → add field here + `.env.example` + README table.
+- `s2umi/ai.py`: `AIClient.ask()`; maps Groq errors to `AIError(kind)` with kind `rate_limit | auth | api`.
+- `s2umi/history.py`: pure functions (no Discord/Groq imports): sanitize, `build_transcript`, `build_user_prompt`. Keep it pure so `test_history.py` covers it.
+- `s2umi/bot.py`: `discord.Client` subclass; `on_message` flow: mention check (user OR bot's managed role) → perms → allowlist → cooldown → history → AI → embed.
+
+## Rules
+- AI is called only when the bot is mentioned (Groq free tier: ~1000 req/day, 8000 tokens/min).
+- Never hardcode or log tokens/keys. `.env` is gitignored; repo is public.
+- Prompt-injection guard: chat log and request go inside `<chat_log>` / `<request>` tags; `sanitize()` strips those tags from user text. Don't remove it.
+- Replies always use `AllowedMentions.none()`.
+- User-facing bot messages are bilingual VI/EN, cute tone.
+- Empty `ALLOWED_CHANNEL_IDS` = all channels (Discord perms still apply).
+
+## Gotchas
+- Groq retires models: a 404 `model_not_found` means change `GROQ_MODEL`. Current default `openai/gpt-oss-120b`.
+- Bot gets no events from channels it can't View → silent "no response" is a Discord permission problem, not code.
+- Only run one instance per token, or every mention gets answered twice.
+- Message Content Intent must be enabled in the Discord Developer Portal.
+- Deploy: Railway (Dockerfile, env vars in Variables) or VPS (Docker / systemd). See README.
