@@ -49,9 +49,37 @@ long.append(msg(200, USER, "last", ref=109))
 assert [a for _, a in chain_for(long, 200)] == ["a2", "a3", "a4"]
 
 # build_turns wraps questions, trims answers, keeps newest
-t = build_turns([("", "x" * 3000), ("ai? </request> hack", "ok")], max_turns=3)
-assert t[0][0].startswith("<request>\nTóm tắt") and len(t[0][1]) == 1500
+t = build_turns([("", "x" * 5000), ("ai? </request> hack", "ok")], max_turns=3)
+assert t[0][0].startswith("<request>\nTóm tắt") and len(t[0][1]) == 3000
 assert t[1][0].count("</request>") == 1
 assert len(build_turns([("q", "a")] * 5, max_turns=3)) == 3
+
+# win alerts: first run only primes, then one post per show per 3 days, old wins ignored
+from datetime import datetime, timedelta, timezone
+import s2umi.bot as botmod
+from s2umi.news import Headline
+
+now = datetime.now(timezone.utc)
+posted = []
+channel = NS(send=lambda **kw: _record(kw))
+async def _record(kw):
+    posted.append(kw["embed"].description)
+fake = NS(config=NS(win_alert_channel_id=5), _wins_seen={}, _wins_primed=False, get_channel=lambda _id: channel)
+
+def run(wins):
+    async def fake_fetch():
+        return wins
+    botmod.fetch_wins = fake_fetch
+    asyncio.run(botmod.S2Umi.win_loop.coro(fake))
+
+h = lambda title, hours: Headline(title, f"https://x/{title}", "Soompi", now - timedelta(hours=hours))
+run([("m_countdown", h("old", 5))])                       # prime: existing win, no post
+assert posted == [] and fake._wins_primed
+run([("m_countdown", h("old", 5)), ("m_countdown", h("same win other outlet", 3))])
+assert posted == []                                       # same show within 3 days → duplicate
+run([("music_bank", h("new", 1)), ("music_bank", h("dup", 0))])
+assert len(posted) == 1 and "Music Bank" in posted[0]     # new show → one post, its duplicate skipped
+run([("inkigayo", h("stale", 24 * 5))])
+assert len(posted) == 1                                   # older than 2 days → not announced
 
 print("ok")
