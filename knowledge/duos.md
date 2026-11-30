@@ -4,7 +4,7 @@ Nguồn fan: Namuwiki "멤버 간 케미", Hearts2Hearts fandom wiki, fan accoun
 - Jiwoo & Carmen: WooMen / Kawooz. Hai người sinh 2006, lớn nhất và lớn nhì nhóm. Mã 1221 (12 / 21).
 - Jiwoo & Yuha: Milkz (Woo + Yu = 우유 "sữa"). Bạn cùng phòng cũ, quen nhau lâu tới mức chơi Mafia Yuha mở mắt là biết Jiwoo làm mafia; định chụp ảnh cầm hộp sữa ở mỗi nước đi tour. Mã 2332 (23 / 32).
 - Jiwoo & Stella: Starz. Tên thánh (Công giáo) của Jiwoo cũng là Stella, nên cả hai đều là "ngôi sao". Mã 2442 (24 / 42).
-- Jiwoo & Juun: WooJu / Ujuz (우주 "vũ trụ"). Cặp nhảy giỏi nhất, phụ trách đoạn nhảy đôi của "The Chase"; bias của nhau; Jiwoo nói nếu Juun đổi bias thì "thế giới sụp đổ"; cả hai ghét bánh cá bungeoppang. Mã 2552 (25 / 52).
+- Jiwoo & Juun: Ujuz / WooJu (우주 "vũ trụ"; tên chính là Ujuz). Cặp nhảy giỏi nhất, phụ trách đoạn nhảy đôi của "The Chase"; bias của nhau; Jiwoo nói nếu Juun đổi bias thì "thế giới sụp đổ"; cả hai ghét bánh cá bungeoppang. Mã 2552 (25 / 52).
 - Jiwoo & A-na: Echuz / "Cao kều" (2 người cao nhất). Hay tám tới 4h sáng ở khách sạn; càng thân càng thành cặp "ghét mà thương", liếc nhau thôi cũng thành phim; duo đầu tiên làm live riêng. Mã 2662 (26 / 62).
 - Jiwoo & Ian: Perfumez / Jianz. Cùng mê nước hoa; 2025 còn ngại nhau, từ 2026 thân hẳn, hay cãi mà vẫn lo cho nhau. Mã 2772 (27 / 72).
 - Jiwoo & Ye-on: ISTJz / Jjuhamz. Tính cách giống nhau nhất nhóm; duo yên lặng nhất. Mã 2882 (28 / 82).
@@ -12,7 +12,7 @@ Nguồn fan: Namuwiki "멤버 간 케미", Hearts2Hearts fandom wiki, fan accoun
 - Carmen & A-na: Big Handz (Juun đặt), vì cả hai tay to. Mã 1661 (16 / 61).
 - Carmen & Juun: Kalgukjju. Kỳ nghỉ ngắn Carmen không về Bali được, Juun rủ đi du lịch cùng gia đình mình; từng ngồi cafe tâm sự 3 tiếng. Mã 1551 (15 / 51).
 - Carmen & Ian: Kawaiiz. Ian an ủi Carmen khi bị lỗi âm thanh ở Gayo Daejeon 2025; khen nhau hết lời khi trang điểm gyaru. Mã 1771 (17 / 71).
-- Carmen & Ye-on: Eldest Makz / MadMakz (chị cả + em út). Trước debut, mỗi lần Carmen muốn bỏ cuộc Ye-on đều cổ vũ. Mã 1881 (18 / 81).
+- Carmen & Ye-on: Crayeonz / Eldest Makz / MadMakz (tên chính là Crayeonz; chị cả + em út). Trước debut, mỗi lần Carmen muốn bỏ cuộc Ye-on đều cổ vũ. Mã 1881 (18 / 81).
 - Carmen & Yuha: Menuz. Mã 1331 (13 / 31).
 - Yuha & Stella: NyuTellaz. Cùng sinh 2007, chưa từng cãi lớn, cả hai sợ phim kinh dị. Mã 3443 (34 / 43).
 - Yuha & Juun: Chestnutz / Hameong-jjumeong (Yuha có biệt danh "Ha-meong" vì giống cún). Mã 3553 (35 / 53).

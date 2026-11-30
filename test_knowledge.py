@@ -50,7 +50,10 @@ assert "ian" not in [n for n in pick(sections, "tóm tắt cuộc trò chuyện"
 # number codes: age order, either direction, unknown digits ignored
 assert code_hints("3663 có real ko", duos) == ["3663 = Yuha (3) & A-na (6) = HaNaz"]
 assert code_hints("6336", duos) == ["6336 = A-na (6) & Yuha (3) = HaNaz"]
-assert code_hints("4774 với 2552", duos) == ["4774 = Stella (4) & Ian (7) = DaJeongz", "2552 = Jiwoo (2) & Juun (5) = WooJu"]
+assert code_hints("4774 với 2552", duos) == ["4774 = Stella (4) & Ian (7) = DaJeongz", "2552 = Jiwoo (2) & Juun (5) = Ujuz"]
+assert code_hints("1881", duos) == ["1881 = Carmen (1) & Ye-on (8) = Crayeonz"]
+assert code_hints("18 với 81", duos)[0].endswith("= Crayeonz") and code_hints("52 nha", duos)[0].endswith("= Ujuz")
+assert duos["crayeonz"] == "Crayeonz = Carmen & Ye-on" and duos["eldest makz"] == "Eldest Makz = Carmen & Ye-on"
 assert code_hints("1234 1991 3333 13663", duos) == []
 
 # short codes: 36 = 63 = 3663, but ordinary numbers stay numbers
