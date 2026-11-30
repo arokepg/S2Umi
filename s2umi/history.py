@@ -46,9 +46,11 @@ def build_transcript(messages: list[Msg], max_chars: int) -> tuple[str, int]:
     return "<chat_log>\n" + "\n".join(lines) + "\n</chat_log>", len(lines)
 
 
-def build_user_prompt(transcript: str, request: str) -> str:
+def build_user_prompt(transcript: str, request: str, asker: str = "") -> str:
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
-    return f"{transcript}\n\n<request>\n{request}\n</request>"
+    asker = sanitize(asker, 40)
+    who = f"Người hỏi: {asker}\n" if asker else ""
+    return f"{transcript}\n\n<request>\n{who}{request}\n</request>"
 
 
 def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: int = 3000) -> list[tuple[str, str]]:
