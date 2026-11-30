@@ -4,16 +4,19 @@ Discord AI bot for the S2U (Hearts2Hearts fan) community. Tag `@S2Umi` → bot r
 
 ## Commands
 - Run: `.venv/bin/python -m s2umi` (needs `.env`, copy from `.env.example`)
-- Self-check: `.venv/bin/python test_history.py && .venv/bin/python test_news.py` (no tokens needed; each prints `ok`)
+- Self-check: `for t in test_history.py test_news.py test_bot.py; do .venv/bin/python $t || break; done` (no tokens needed; each prints `ok`)
 - Install: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 - List Groq models on the account: `.venv/bin/python -c "import os,groq;from dotenv import load_dotenv;load_dotenv();print([m.id for m in groq.Groq(api_key=os.environ['GROQ_API_KEY']).models.list().data])"`
 
 ## Layout
-- `s2umi/config.py`: all settings from env (`Config.from_env()`), default persona `DEFAULT_SYSTEM_PROMPT`. New setting → add field here + `.env.example` + README table.
-- `s2umi/ai.py`: `AIClient.ask()`; maps Groq errors to `AIError(kind)` with kind `rate_limit | auth | api`.
-- `s2umi/history.py`: pure functions (no Discord/Groq imports): sanitize, `build_transcript`, `build_user_prompt`. Keep it pure so `test_history.py` covers it.
+- `s2umi/config.py`: all settings from env (`Config.from_env()`), default persona `DEFAULT_SYSTEM_PROMPT`; appends `knowledge.md` (HTML comments stripped) as `<facts>`. New setting → add field here + `.env.example` + README table.
+- `s2umi/ai.py`: `AIClient.ask(system, user, turns)` (turns = earlier Q/A pairs as user/assistant messages); maps Groq errors to `AIError(kind)` with kind `rate_limit | auth | api`.
+- `s2umi/history.py`: pure functions (no Discord/Groq imports): sanitize, `build_transcript`, `build_user_prompt`, `build_turns`. Keep it pure so `test_history.py` covers it.
 - `s2umi/news.py`: Google News RSS headlines; `news_lang()` routes "tin tức / tin mới / tin gì / bản tin" → vi, "news" → en. No Groq call. Keep bare "tin" out of the regex ("tóm tắt tin nhắn" must stay a summary). `parse_feed` is pure, covered by `test_news.py`.
-- `s2umi/bot.py`: `discord.Client` subclass; `on_message` flow: mention check (user OR bot's managed role) → perms → allowlist → cooldown → news? (`_send_news`) : history → AI → embed.
+- `s2umi/bot.py`: `discord.Client` + `app_commands.CommandTree`. Three entry points share `_gate()` (perms → allowlist → cooldown) and the actions `_answer()` / `_news()` (return an embed, never raise; refund cooldown on our errors):
+  - `on_message`: mention (user OR bot's managed role) or reply to a bot message (cached `resolved` only, never fetch per reply) → `_reply_chain()` walks up to 3 Q/A turns.
+  - Slash `/tomtat`, `/hoi`, `/tintuc` in `setup_hook` (synced globally on start) → `_slash()` (ephemeral errors, `defer` then followup).
+- `knowledge.md`: verified H2H facts; edit this, not the prompt, when the group's info changes. Copied into the Docker image.
 
 ## Rules
 - AI is called only when the bot is mentioned (Groq free tier: ~1000 req/day, 8000 tokens/min).
@@ -24,6 +27,7 @@ Discord AI bot for the S2U (Hearts2Hearts fan) community. Tag `@S2Umi` → bot r
 - Empty `ALLOWED_CHANNEL_IDS` = all channels (Discord perms still apply).
 
 ## Gotchas
+- The LLM's training predates H2H's 2025 debut: facts about the group must come from `knowledge.md`.
 - Groq retires models: a 404 `model_not_found` means change `GROQ_MODEL`. Current default `openai/gpt-oss-120b`.
 - Bot gets no events from channels it can't View → silent "no response" is a Discord permission problem, not code.
 - Only run one instance per token, or every mention gets answered twice.

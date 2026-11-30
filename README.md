@@ -11,6 +11,10 @@ Discord AI bot dễ thương cho cộng đồng S2U (fan Hearts2Hearts). Tag `@S
 | `@S2Umi who suggested the fan event?` | Trả lời bằng tiếng Anh |
 | `@S2Umi tin tức` / `@S2Umi có tin gì mới không` | Tin mới nhất về Hearts2Hearts từ Google News (tiếng Việt) |
 | `@S2Umi news` | Tin mới nhất bằng tiếng Anh |
+| *Reply* vào câu trả lời của S2Umi | Hỏi tiếp, bot nhớ tối đa 3 lượt trước trong chuỗi reply |
+| `/tomtat` | Tóm tắt (slash command) |
+| `/hoi cau_hoi:...` | Hỏi bất cứ gì |
+| `/tintuc [ngon_ngu]` | Tin tức, chọn Tiếng Việt / English |
 
 AI chỉ được gọi khi có người tag bot, nên không tốn quota khi kênh chỉ chat bình thường. Tin tức lấy trực tiếp từ Google News RSS, không gọi AI nên không tốn quota Groq.
 
@@ -18,7 +22,7 @@ AI chỉ được gọi khi có người tag bot, nên không tốn quota khi k�
 
 1. Vào https://discord.com/developers/applications, chọn **New Application**, rồi mở **Bot** và **Reset Token** để lấy `DISCORD_TOKEN`.
 2. Trong **Bot**, bật **Message Content Intent** (bắt buộc).
-3. Mở **OAuth2 → URL Generator**: scope `bot`, quyền **View Channels, Send Messages, Read Message History, Embed Links**. Mở URL đó để mời bot vào server.
+3. Mở **OAuth2 → URL Generator**: scope `bot` và `applications.commands` (để có slash command), quyền **View Channels, Send Messages, Read Message History, Embed Links**. Mở URL đó để mời bot vào server.
 
 ## 2. Lấy Groq API key
 
@@ -41,6 +45,7 @@ cp .env.example .env
 | `MAX_CONTEXT_CHARS` | `12000` | Giới hạn độ dài ngữ cảnh gửi lên AI (giữ dưới giới hạn TPM của free tier) |
 | `MAX_RESPONSE_TOKENS` | `800` | Độ dài tối đa câu trả lời |
 | `SYSTEM_PROMPT` / `SYSTEM_PROMPT_FILE` | persona có sẵn | Ghi đè tính cách bot |
+| `KNOWLEDGE_FILE` | `knowledge.md` | File thông tin về Hearts2Hearts được đưa vào prompt |
 | `NEWS_QUERY` | `"Hearts2Hearts" OR 하츠투하츠` | Từ khoá tìm trên Google News |
 
 ## 4. Chạy local
@@ -54,8 +59,14 @@ python -m s2umi
 Self-check (không cần token):
 
 ```bash
-python test_history.py && python test_news.py
+python test_history.py && python test_news.py && python test_bot.py
 ```
+
+## Cập nhật thông tin Hearts2Hearts
+
+Model AI được huấn luyện trước khi nhóm debut (2025) nên không biết nhiều về H2H. Bot dùng [knowledge.md](knowledge.md) làm nguồn chính: sửa file (thành viên, bài hát, lịch diễn), push lên GitHub, Railway tự deploy. Comment `<!-- -->` trong file không được gửi cho AI. Giữ file ngắn (dưới ~4000 ký tự) để tiết kiệm token.
+
+Nếu slash command không hiện: đợi vài phút sau khi bot khởi động, hoặc mời lại bot với scope `applications.commands`.
 
 ## 5. Triển khai
 
@@ -100,6 +111,7 @@ s2umi/
   ai.py         # Groq client, chuẩn hoá lỗi (rate limit / auth / api)
   history.py    # lọc, làm sạch, cắt ngắn tin nhắn thành transcript
   news.py       # tin tức Hearts2Hearts từ Google News RSS
+knowledge.md    # thông tin H2H đã kiểm chứng, đưa vào prompt
   bot.py        # xử lý mention, allowlist, cooldown, quyền, embed
 ```
 
