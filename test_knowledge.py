@@ -25,9 +25,19 @@ assert pick(sections, "Yuhahaha là ai", duos) == ["core", "members"]
 assert "members" in pick(sections, "an trịnh là ai", duos)
 assert mentioned_members("bé đậu với lưu hạ lam") == ["Yuha", "Ian"]
 assert mentioned_members("du nhã đáng yêu ghê") == ["A-na"]
-assert mentioned_members("bé dâu với bé mèo, bé alien, bé hamster, chị cả") == ["Carmen", "Jiwoo", "Stella", "Juun", "Ye-on"]
+assert mentioned_members("bé dâu với bé mèo, chủ ân, bé hamster, chị cả") == ["Carmen", "Jiwoo", "Stella", "Juun", "Ye-on"]
+# Sino-Vietnamese names (2+ syllables) route; one-syllable ones are everyday words and must not
+assert mentioned_members("chí vũ, kim đa huyền, lô duy na, trịnh dĩ an, nại diên, lưu hà lãm") == ["Jiwoo", "Yuha", "Stella", "A-na", "Ian", "Ye-on"]
+assert mentioned_members("huyền đại bàng với choi leader") == ["Jiwoo", "Stella"]
+assert mentioned_members("an toàn là bạn, đi làm về, vũ trụ, nhã nhặn, na ná") == []
+assert nickname_hints("huyền đại bàng là ai") == ["huyền đại bàng = Stella"]
+assert "fandom" in pick(sections, "h2h có sang hà nội không", duos) and "music" in pick(sections, "golden disc 2027 ở đâu", duos)
+# nicknames the admin asked to drop stay dropped
+for gone in ("bé alien", "happy virus", "telnyangi", "jamkuromi", "bé cupcake", "mychuu"):
+    assert all(gone not in t.lower() for t in sections.values()), gone
+    assert mentioned_members(gone) == [], gone
 assert "fandom" in pick(sections, "lam lưu k67 luật kinh tế neu là ai", duos)
-assert "duos" in pick(sections, "bé an với lam có thân không", duos)  # 2 members → duo facts
+assert "duos" in pick(sections, "bé an với hạ lam có thân không", duos)  # 2 members → duo facts
 assert "ian" not in [n for n in pick(sections, "tóm tắt cuộc trò chuyện", duos)]  # "trò" isn't a member
 
 # number codes: age order, either direction, unknown digits ignored

@@ -18,6 +18,7 @@
 - Web show: Chat Hearts2Hearts (2025), Iconic Power Race (2026), "Tù Tì Hatuha" (tên Vietsub)
 - Fanmeeting "Hearts2House 2026": Seoul (21-22/02), New York, Los Angeles, Jakarta (03/2026)
 - Fanmeeting Nhật "Ready! S2U": Ariake Arena, Tokyo (22-23/11/2026)
+- Golden Disc Awards lần 41: 09/01/2027 tại Hà Nội, Trung tâm Triển lãm Việt Nam (theo fan account, chờ xác nhận chính thức)
 - Đại sứ: Seoul Spring Festa 2025, đại sứ quảng bá Seoul (2025), đại sứ phòng chống ma túy cho thanh thiếu niên (07/2026)
 
 ## Tài khoản chính thức
