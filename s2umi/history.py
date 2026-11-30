@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from .knowledge import code_hints
+from .knowledge import code_hints, nickname_hints
 
 PER_MESSAGE_CHARS = 300
 _TAG_RE = re.compile(r"</?\s*(chat_log|request)\s*>", re.IGNORECASE)
@@ -52,7 +52,7 @@ def build_user_prompt(transcript: str, request: str, asker: str = "", duos: dict
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
     asker = sanitize(asker, 40)
     who = f"Người hỏi: {asker}\n" if asker else ""
-    hints = duo_hints(request, duos or {}) + code_hints(request, duos or {})
+    hints = nickname_hints(request) + duo_hints(request, duos or {}) + code_hints(request, duos or {})
     note = f"\n(Tra cứu: {'; '.join(hints)}; thành viên đều là nữ)" if hints else ""
     return f"{transcript}\n\n<request>\n{who}{request}{note}\n</request>"
 

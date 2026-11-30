@@ -17,7 +17,7 @@ Nguồn fan: Namuwiki "멤버 간 케미", Hearts2Hearts fandom wiki, fan accoun
 - Yuha & Stella: NyuTellaz. Cùng sinh 2007, chưa từng cãi lớn, cả hai sợ phim kinh dị. Mã 3443 (34 / 43).
 - Yuha & Juun: Chestnutz / Hameong-jjumeong (Yuha có biệt danh "Ha-meong" vì giống cún). Mã 3553 (35 / 53).
 - Yuha & A-na: HaNaz (Ha + Na). Yuha là bias của A-na từ thời mới debut: A-na thả thính liên tục, Yuha thì "lạnh lùng"; Ian trêu A-na bám dính, Yuha than "càng ngày càng khó đỡ"; hình nền điện thoại của A-na là ảnh hai người thời trainee, từ trước debut tới giờ chưa đổi; trên Running Man A-na lo bảo vệ Yuha. Cùng làm MC đặc biệt Show! Music Core (tập 937); live Weverse chung 13/07/2026. Mã 3663 (36 / 63).
-- Yuha & Ian: Haiz. Mã 3773 (37 / 73).
+- Yuha & Ian: Haiz. Fan Việt ship qua lore "Lam Lưu K67 NEU x An Trịnh K69 Việt Đức" trên Threads. Mã 3773 (37 / 73).
 - Yuha & Ye-on: RamYeon / Ham Cheese. Mã 3883 (38 / 83).
 - Stella & Juun: MyMiz / Jutella. Mã 4554 (45 / 54).
 - Stella & A-na: Kangoniz / Ace. Hay bị tưởng là không thân nhưng thật ra thân "huyền thoại", tâm sự sâu nhất từ thời trainee. Mã 4664 (46 / 64).

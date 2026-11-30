@@ -7,7 +7,8 @@ Nguồn (12/2026):
 - "mỏ hỗn", Ian hết flop: kenh14.vn/cuoi-cung-my-nhan-nay-cung-het-flop-noi-ran-ran-nho-ca-khuc-mo-hon-...-215260318124033714.chn,
   kbizoom.com/ian-hearts2hearts-rude-fancam-viral-stage-presence
 - Fan Việt spam Rude: threads.com/@chrisdelviento/post/DVFqyGxkwa4
-- An Trịnh / Lam Lưu: threads.com/@sezotobin/post/DdGemuOiQzu
+- An Trịnh / Lam Lưu: threads.com/@sezotobin/post/DdGemuOiQzu, lore K67 NEU / K69 Việt Đức: threads.com/@meta.ai/post/DdJJvpVAEto (chủ lore @prepatorz)
+- bé An, bé Đậu, Nhã, Du Nhã: do admin server cung cấp (fan Việt hay gọi)
 - "hachuha": threads.com/@uchu2__/post/DVOmxMqDzuq
 - MAMA 2026 Fans' Choice: threads.com/@h2hvn.hearts2hearts/post/Df9nA_Fj5KV
 - Hachu / Hachuping: allkpop.com/article/2025/02/fans-react-to-hearts2heartss-official-fandom-name, Wikipedia (collab Catch! Teenieping 02/2025)
@@ -25,7 +26,10 @@ Nguồn (12/2026):
 - Nhóm: H2H, Hatuha, "hachuha"; fan: S2U, viết "Hachu" (하츄)
 - Gõ "하츄" tìm toàn ra nhân vật hoạt hình Hachuping (Catch! Teenieping), mà nhóm còn từng collab với Teenieping thật (02/2025)
 - Thành viên hay ký tên cuối post Weverse kiểu "하츄 사랑행" (yêu Hachu)
-- "An Trịnh" (Ian) và "Lam Lưu" (Yuha): tên Việt hóa đùa của shipper cặp Haiz
+- Tên Việt hóa của fan: Ian = bé An, bé Đậu, An Trịnh; Yuha = Lam, Lam Lưu, Hạ Lam, Lưu Hạ Lam; A-na = Yuna, Nhã, Du Nhã
+- Fan Việt hay gọi thân kiểu "bé + emoji/linh vật": bé Dâu (Jiwoo 🍓), bé Mèo/bé Cupcake (Stella), bé Alien (Juun 👾), bé Đậu (Ian 🫛), bé Hamster/bé út (Ye-on); Carmen là chị cả
+- Lore Threads (hư cấu, viral 09/2026, chủ lore @prepatorz): "Lam Lưu K67 Luật Kinh tế NEU, cựu chuyên Hạ Long" và "An Trịnh K69 Việt Đức"
+  là hai sinh viên Việt "phiên bản AU" của Yuha và Ian (cặp Haiz); fan hay hỏi đùa như thể có thật. Đây là truyện fan bịa, không phải tin thật
 - Mã số thành viên theo tuổi: 36 = 63 = 3663 (Yuha & A-na) ... viết kiểu XY, YX hay XYYX đều được
 
 ### Fan bình chọn

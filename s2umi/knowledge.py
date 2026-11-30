@@ -12,14 +12,14 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 # members in age order: fans write duo codes as XYYX, e.g. 3663 = Yuha & A-na
 MEMBERS = ["Carmen", "Jiwoo", "Yuha", "Stella", "Juun", "A-na", "Ian", "Ye-on"]
 _MEMBER_ALIASES = {  # stage name, Korean, fan nicknames (knowledge/members.md)
-    "Carmen": ("carmen", "카르멘", "bali girl", "kappeumi", "lemen"),
-    "Jiwoo": ("jiwoo", "지우", "mychuu"),
-    "Yuha": ("yuha", "유하", "yuhahaha", "yu rabbit", "lam lưu"),
-    "Stella": ("stella", "스텔라", "telnyangi", "pink princess"),
-    "Juun": ("juun", "주은", "jueun", "jjun", "jamkuromi"),
-    "A-na": ("a-na", "ana", "에이나", "rohsoongie", "roh-ori"),
-    "Ian": ("ian", "이안", "jeong peanut", "jeong dopamine", "an trịnh"),
-    "Ye-on": ("ye-on", "yeon", "예온", "yesong-i", "aeham"),
+    "Carmen": ("carmen", "카르멘", "bali girl", "kappeumi", "lemen", "chị cả", "bé bali"),
+    "Jiwoo": ("jiwoo", "지우", "mychuu", "juu", "bé dâu", "trưởng nhóm"),
+    "Yuha": ("yuha", "유하", "yuhahaha", "yu rabbit", "lam lưu", "lam", "hạ lam", "lưu hạ lam"),
+    "Stella": ("stella", "스텔라", "telnyangi", "pink princess", "tella", "bé mèo", "bé cupcake"),
+    "Juun": ("juun", "주은", "jueun", "jjun", "jamkuromi", "bé alien"),
+    "A-na": ("a-na", "ana", "에이나", "rohsoongie", "roh-ori", "yuna", "nhã", "du nhã"),
+    "Ian": ("ian", "이안", "jeong peanut", "jeong dopamine", "an trịnh", "bé an", "bé đậu"),
+    "Ye-on": ("ye-on", "yeon", "예온", "yesong-i", "aeham", "bé út", "em út", "maknae", "bé hamster"),
 }
 # ponytail: keyword routing, not embeddings; add words here when a question type misses its facts
 _TOPIC_WORDS = {
@@ -33,13 +33,13 @@ _TOPIC_WORDS = {
               "style", "iconic", "pretty please"),
     "fandom": ("meme", "trend", "viral", "tiktok", "challenge", "fancam", "mỏ hỗn", "flop", "spam", "biệt danh",
                "nickname", "hachu", "hachuha", "s2u", "fandom", "văn hóa", "hachuping", "teenieping", "mama",
-               "an trịnh", "lam lưu", "fan việt", "fan chant", "đu idol"),
+               "an trịnh", "lam lưu", "hạ lam", "k67", "k69", "neu", "việt đức", "lore", "fan việt", "fan chant", "đu idol"),
 }
 _CODE_RE = re.compile(r"(?<!\d)([1-8])([1-8])\2\1(?!\d)")
 # "36" / "63" also mean Yuha & A-na, but 2-digit numbers are everywhere ("25 tuổi", "36%", "23:30"), so only a
-# standalone pair of different digits, not touching / : . , % or another digit, and not followed by a unit
+# standalone pair of different digits, not touching / : . , % or a letter/digit ("k67" is a uni class), not followed by a unit
 _SHORT_CODE_RE = re.compile(
-    r"(?<![\d/:.,])([1-8])([1-8])(?![\d/:.,%])(?!\s*(?:tuổi|tin|người|phút|giờ|h\b|k\b|m\b|lần|ngày|tháng|năm|cm|kg|%))",
+    r"(?<![\w/:.,])([1-8])([1-8])(?![\w/:.,%])(?!\s*(?:tuổi|tin|người|phút|giờ|h\b|k\b|m\b|lần|ngày|tháng|năm|cm|kg|%))",
     re.IGNORECASE)
 
 
@@ -62,6 +62,17 @@ def _has(text: str, word: str) -> bool:
 def mentioned_members(text: str) -> list[str]:
     low = text.lower()
     return [m for m in MEMBERS if any(_has(low, a) for a in _MEMBER_ALIASES[m])]
+
+
+def nickname_hints(text: str) -> list[str]:
+    """'bé dâu' → ['bé dâu = Jiwoo']: the model mixes up look-alike nicknames (bé dâu / bé Đậu), so resolve them."""
+    low = text.lower()
+    out = []
+    for member in MEMBERS:
+        for alias in _MEMBER_ALIASES[member][2:]:  # skip stage name + Korean, the model knows those
+            if _has(low, alias) and not any(alias in h for h in out):
+                out.append(f"{alias} = {member}")
+    return out[:3]
 
 
 def code_hints(text: str, duos: dict[str, str]) -> list[str]:
