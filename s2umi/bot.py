@@ -1,4 +1,5 @@
 """Discord side: mentions, replies, slash commands, allowlist, cooldown, permissions, pastel embeds."""
+import asyncio
 import itertools
 import logging
 import re
@@ -10,7 +11,7 @@ from discord import app_commands
 from .ai import AIClient, AIError
 from .config import Config
 from .history import Msg, build_transcript, build_turns, build_user_prompt
-from .news import fetch_headlines, news_lang
+from .news import fetch_headlines, fetch_videos, news_lang
 
 log = logging.getLogger(__name__)
 
@@ -144,24 +145,39 @@ class S2Umi(discord.Client):
         return make_embed(answer, footer=f"S2Umi • đọc {used} tin nhắn{turns} • reply để hỏi tiếp")
 
     async def _news(self, lang: str, user_id: int) -> discord.Embed:
-        try:
-            headlines = await fetch_headlines(self.config.news_query, lang)
-        except Exception as e:  # network / HTTP / bad XML: all mean "feed unavailable"
-            log.error("News fetch failed: %s", e)
+        jobs = [fetch_headlines(self.config.news_query, lang)]
+        if self.config.youtube_channel_id:
+            jobs.append(fetch_videos(self.config.youtube_channel_id))
+        results = await asyncio.gather(*jobs, return_exceptions=True)
+        for r in results:
+            if isinstance(r, BaseException):  # network / HTTP / bad XML: that feed is unavailable
+                log.error("News fetch failed: %r", r)
+        news, videos = (results + [[]])[:2]
+        news = [] if isinstance(news, BaseException) else news
+        videos = [] if isinstance(videos, BaseException) else videos
+        if all(isinstance(r, BaseException) for r in results):
             self._last_used.pop(user_id, None)
             return error_embed("Ui, mình chưa lấy được tin tức lúc này 😵 Thử lại sau nhé! / Couldn't fetch news, try again later.")
-        if not headlines:
+        if not news and not videos:
             return make_embed("Chưa thấy tin mới nào 🥺 / No news found.")
-        lines = []
-        for h in headlines:
-            title = discord.utils.escape_markdown(h.title).replace("[", "(").replace("]", ")")
-            meta = " · ".join(x for x in (h.source, f"{h.published:%d/%m}" if h.published.year > 1 else "") if x)
-            line = f"• [{title}]({h.link})\n  *{discord.utils.escape_markdown(meta)}*"
-            if sum(len(x) + 1 for x in lines) + len(line) > EMBED_LIMIT - 200:  # never cut a link in half
-                break
-            lines.append(line)
-        heading = "📰 Tin mới về Hearts2Hearts nè 💗" if lang == "vi" else "📰 Latest Hearts2Hearts news 💗"
-        return make_embed(heading + "\n\n" + "\n".join(lines), footer="S2Umi • Google News")
+
+        vi = lang == "vi"
+        sections = [("📰 Báo chí" if vi else "📰 Articles", news), ("▶️ YouTube chính thức" if vi else "▶️ Official YouTube", videos)]
+        body = "📰 Tin mới về Hearts2Hearts nè 💗" if vi else "📰 Latest Hearts2Hearts news 💗"
+        for name, items in sections:
+            if not items:
+                continue
+            block = f"\n\n**{name}**"
+            for h in items:
+                raw = h.title if len(h.title) <= 90 else h.title[:89] + "…"
+                title = discord.utils.escape_markdown(raw).replace("[", "(").replace("]", ")")
+                meta = " · ".join(x for x in (h.source, f"{h.published:%d/%m}" if h.published.year > 1 else "") if x)
+                line = f"\n• [{title}]({h.link})\n  *{discord.utils.escape_markdown(meta)}*"
+                if len(body) + len(block) + len(line) > EMBED_LIMIT - 50:  # never cut a link in half
+                    break
+                block += line
+            body += block
+        return make_embed(body, footer="S2Umi • Google News + YouTube")
 
     # ---------- mention / reply path ----------
 

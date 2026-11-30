@@ -46,6 +46,7 @@ class Config:
     max_response_tokens: int
     system_prompt: str
     news_query: str
+    youtube_channel_id: str
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -92,4 +93,7 @@ class Config:
             max_response_tokens=_int("MAX_RESPONSE_TOKENS", 800, 50, 4000),
             system_prompt=prompt,
             news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
+            # official @hearts2hearts.official channel; set YOUTUBE_CHANNEL_ID=off to disable
+            youtube_channel_id="" if os.getenv("YOUTUBE_CHANNEL_ID", "").strip().lower() == "off"
+            else os.getenv("YOUTUBE_CHANNEL_ID", "").strip() or "UC7Q3HUnJA3nvjZR2JeMn2Cw",
         )
