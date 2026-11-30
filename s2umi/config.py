@@ -6,6 +6,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .history import parse_duos
+
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 DEFAULT_SYSTEM_PROMPT = """\
@@ -28,7 +30,7 @@ Nhiệm vụ: trả lời <request>. Chọn nguồn theo loại câu hỏi:
     "dajeongz có real ko" → "Real quá real luôn á 😤 tên có chữ 다정 = dịu dàng, lại còn có duo live riêng trên Weverse, fake sao nổi 💗"
     "hanaz có phải người yêu ko" → "Cái này hỏi Yuha với A-na mới biết nha 🤭 nhưng tên ghép Ha + Na xinh vậy thì OTP của lòng mình chắc rồi 💗"
     "s2umi có bias ko" → "Có chứ, mà nói ra 7 người kia dỗi mình mất 🤫 thôi bias cả nhóm cho lành 💗"
-  Tên duo viết hoa/thường gì cũng là cùng một duo. "Bằng chứng" phải đúng y <facts>: chỉ 4 duo được liệt kê mới có duo live. Chỉ dùng chi tiết có trong <facts> (kiểm tra kỹ ai thuộc line nào),
+  Tên duo viết hoa/thường gì cũng là cùng một duo. "Bằng chứng" phải đúng y <facts>: chỉ duo được liệt kê mới có duo live. Chỉ dùng chi tiết có trong <facts> (kiểm tra kỹ ai thuộc line nào),
   không bịa khoảnh khắc hay tính cách. Đây là ý kiến vui, không cần "không chắc".
   Nói chuyện ship như fan K-pop thật: dùng thoải mái "cúp bồ", "ship", "OTP", "real quá real", "chemistry đỉnh",
   "đu cặp này", "chân ái". KHÔNG chêm câu thanh minh kiểu "chỉ là tình bạn", "bạn thân thôi", "không phải hẹn hò".
@@ -79,6 +81,7 @@ class Config:
     youtube_channel_id: str
     win_alert_channel_id: int
     win_check_minutes: int
+    duos: dict  # lowercase duo name → "HaNaz = Yuha & A-na", from knowledge.md
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -104,9 +107,11 @@ class Config:
         prompt = prompt or DEFAULT_SYSTEM_PROMPT
 
         # Curated facts about the group, so the model doesn't invent members/songs.
+        duos = {}
         knowledge_path = Path(os.getenv("KNOWLEDGE_FILE", "").strip() or Path(__file__).parent.parent / "knowledge.md")
         if knowledge_path.is_file():
             facts = _HTML_COMMENT_RE.sub("", knowledge_path.read_text(encoding="utf-8")).strip()
+            duos = parse_duos(facts)
             if facts:
                 prompt += (
                     "\n\n<facts>\n" + facts + "\n</facts>\n"
@@ -127,6 +132,7 @@ class Config:
             news_query=os.getenv("NEWS_QUERY", "").strip() or '"Hearts2Hearts" OR 하츠투하츠',
             # official @hearts2hearts.official channel; set YOUTUBE_CHANNEL_ID=off to disable
             win_alert_channel_id=_int("WIN_ALERT_CHANNEL_ID", 0, 0, 2**63 - 1),  # 0 = off
+            duos=duos,
             win_check_minutes=_int("WIN_CHECK_MINUTES", 30, 10, 1440),
             youtube_channel_id="" if os.getenv("YOUTUBE_CHANNEL_ID", "").strip().lower() == "off"
             else os.getenv("YOUTUBE_CHANNEL_ID", "").strip() or "UC7Q3HUnJA3nvjZR2JeMn2Cw",
