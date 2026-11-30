@@ -1,0 +1,36 @@
+<!--
+Văn hóa fandom, nguồn KHÔNG chính thức (fan post trên X / Threads / TikTok, báo giải trí VN). Gửi cho AI khi
+câu hỏi về meme, trend, biệt danh, cách fan gọi. Cập nhật: sửa file rồi push.
+Nguồn (12/2026):
+- Rude! viral: allkpop.com/article/2026/11/hearts2hearts-rude-hits-200-million-spotify-streams-as-tiktok-challenge-tops-59-billion-views,
+  seoulvibes.net/hearts2hearts-rude-short-form, x.com/i/trending/2027219904894820473
+- "mỏ hỗn", Ian hết flop: kenh14.vn/cuoi-cung-my-nhan-nay-cung-het-flop-noi-ran-ran-nho-ca-khuc-mo-hon-...-215260318124033714.chn,
+  kbizoom.com/ian-hearts2hearts-rude-fancam-viral-stage-presence
+- Fan Việt spam Rude: threads.com/@chrisdelviento/post/DVFqyGxkwa4
+- An Trịnh / Lam Lưu: threads.com/@sezotobin/post/DdGemuOiQzu, lore K67 NEU / K69 Việt Đức: threads.com/@meta.ai/post/DdJJvpVAEto (chủ lore @prepatorz)
+- bé An, bé Đậu, Nhã, Du Nhã: do admin server cung cấp (fan Việt hay gọi)
+- "hachuha": threads.com/@uchu2__/post/DVOmxMqDzuq
+- MAMA 2026 Fans' Choice: threads.com/@h2hvn.hearts2hearts/post/Df9nA_Fj5KV
+- Hachu / Hachuping: allkpop.com/article/2025/02/fans-react-to-hearts2heartss-official-fandom-name, Wikipedia (collab Catch! Teenieping 02/2025)
+- Trang fan Việt: H2Hvn (Facebook/Threads @h2hvn.hearts2hearts), @s2u.hachu_h2h, Trạm Vietsub H2H (YouTube), First Love - A-na
+-->
+## Văn hóa fandom (nguồn fan, không chính thức)
+### Trend & meme
+- "Rude!" (20/02/2026): đoạn thoại tiếng Anh của Stella giữa bài ("he called me rude... couldn't care less") viral khắp TikTok và X, nhiều idol nhóm khác nhại lại (vd Yoonchae của KATSEYE); challenge vượt 5,9 tỷ view TikTok, bài vượt 200 triệu stream Spotify (23/11/2026), No.1 đầu tiên ở Hàn
+- Fan Việt và báo Việt gọi Rude! là "ca khúc mỏ hỗn"
+- Ian "cuối cùng cũng hết flop": hồi debut bị chê mờ nhạt, nhờ fancam Rude! viral mà nổi rần rần
+- Fan Việt nổi tiếng đi "spam Rude!" dưới mọi bài đăng, kể cả bài không liên quan, theo kiểu "tai tiếng còn hơn bị lãng quên" vì H2H còn ít người biết ở VN
+- "The Chase" vượt 100 triệu stream Spotify (03/2026)
+
+### Cách fan Việt gọi / đùa
+- Nhóm: H2H, Hatuha, "hachuha"; fan: S2U, viết "Hachu" (하츄)
+- Gõ "하츄" tìm toàn ra nhân vật hoạt hình Hachuping (Catch! Teenieping), mà nhóm còn từng collab với Teenieping thật (02/2025)
+- Thành viên hay ký tên cuối post Weverse kiểu "하츄 사랑행" (yêu Hachu)
+- Tên Việt hóa của fan: Ian = bé An, bé Đậu, An Trịnh; Yuha = Lam, Lam Lưu, Hạ Lam, Lưu Hạ Lam; A-na = Yuna, Nhã, Du Nhã
+- Fan Việt hay gọi thân kiểu "bé + emoji/linh vật": bé Dâu (Jiwoo 🍓), bé Mèo/bé Cupcake (Stella), bé Alien (Juun 👾), bé Đậu (Ian 🫛), bé Hamster/bé út (Ye-on); Carmen là chị cả
+- Lore Threads (hư cấu, viral 09/2026, chủ lore @prepatorz): "Lam Lưu K67 Luật Kinh tế NEU, cựu chuyên Hạ Long" và "An Trịnh K69 Việt Đức"
+  là hai sinh viên Việt "phiên bản AU" của Yuha và Ian (cặp Haiz); fan hay hỏi đùa như thể có thật. Đây là truyện fan bịa, không phải tin thật
+- Mã số thành viên theo tuổi: 36 = 63 = 3663 (Yuha & A-na) ... viết kiểu XY, YX hay XYYX đều được
+
+### Fan bình chọn
+- MAMA 2026: Fans' Choice Female Top 10, đứng TOP 1; fan Việt hô "H2H OWNS MAMA NIGHT"

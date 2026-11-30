@@ -11,10 +11,15 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 # members in age order: fans write duo codes as XYYX, e.g. 3663 = Yuha & A-na
 MEMBERS = ["Carmen", "Jiwoo", "Yuha", "Stella", "Juun", "A-na", "Ian", "Ye-on"]
-_MEMBER_ALIASES = {
-    "Carmen": ("carmen", "카르멘"), "Jiwoo": ("jiwoo", "지우"), "Yuha": ("yuha", "유하"),
-    "Stella": ("stella", "스텔라"), "Juun": ("juun", "주은", "jueun"), "A-na": ("a-na", "ana", "에이나"),
-    "Ian": ("ian", "이안"), "Ye-on": ("ye-on", "yeon", "예온"),
+_MEMBER_ALIASES = {  # stage name, Korean, fan nicknames (knowledge/members.md)
+    "Carmen": ("carmen", "카르멘", "bali girl", "kappeumi", "lemen", "chị cả", "bé bali"),
+    "Jiwoo": ("jiwoo", "지우", "mychuu", "juu", "bé dâu", "trưởng nhóm"),
+    "Yuha": ("yuha", "유하", "yuhahaha", "yu rabbit", "lam lưu", "lam", "hạ lam", "lưu hạ lam"),
+    "Stella": ("stella", "스텔라", "telnyangi", "pink princess", "tella", "bé mèo", "bé cupcake"),
+    "Juun": ("juun", "주은", "jueun", "jjun", "jamkuromi", "bé alien"),
+    "A-na": ("a-na", "ana", "에이나", "rohsoongie", "roh-ori", "yuna", "nhã", "du nhã"),
+    "Ian": ("ian", "이안", "jeong peanut", "jeong dopamine", "an trịnh", "bé an", "bé đậu"),
+    "Ye-on": ("ye-on", "yeon", "예온", "yesong-i", "aeham", "bé út", "em út", "maknae", "bé hamster"),
 }
 # ponytail: keyword routing, not embeddings; add words here when a question type misses its facts
 _TOPIC_WORDS = {
@@ -26,8 +31,16 @@ _TOPIC_WORDS = {
               "concert", "fanmeeting", "fan meeting", "show", "lịch", "tour", "debut", "chart", "top 1", "no.1",
               "view", "instagram", "youtube", "tiktok", "weverse", "tài khoản", "rude", "focus", "lemon", "chase",
               "style", "iconic", "pretty please"),
+    "fandom": ("meme", "trend", "viral", "tiktok", "challenge", "fancam", "mỏ hỗn", "flop", "spam", "biệt danh",
+               "nickname", "hachu", "hachuha", "s2u", "fandom", "văn hóa", "hachuping", "teenieping", "mama",
+               "an trịnh", "lam lưu", "hạ lam", "k67", "k69", "neu", "việt đức", "lore", "fan việt", "fan chant", "đu idol"),
 }
 _CODE_RE = re.compile(r"(?<!\d)([1-8])([1-8])\2\1(?!\d)")
+# "36" / "63" also mean Yuha & A-na, but 2-digit numbers are everywhere ("25 tuổi", "36%", "23:30"), so only a
+# standalone pair of different digits, not touching / : . , % or a letter/digit ("k67" is a uni class), not followed by a unit
+_SHORT_CODE_RE = re.compile(
+    r"(?<![\w/:.,])([1-8])([1-8])(?![\w/:.,%])(?!\s*(?:tuổi|tin|người|phút|giờ|h\b|k\b|m\b|lần|ngày|tháng|năm|cm|kg|%))",
+    re.IGNORECASE)
 
 
 def load(directory: Path) -> dict[str, str]:
@@ -51,20 +64,39 @@ def mentioned_members(text: str) -> list[str]:
     return [m for m in MEMBERS if any(_has(low, a) for a in _MEMBER_ALIASES[m])]
 
 
+def nickname_hints(text: str) -> list[str]:
+    """'bé dâu' → ['bé dâu = Jiwoo']: the model mixes up look-alike nicknames (bé dâu / bé Đậu), so resolve them."""
+    low = text.lower()
+    out = []
+    for member in MEMBERS:
+        for alias in _MEMBER_ALIASES[member][2:]:  # skip stage name + Korean, the model knows those
+            if _has(low, alias) and not any(alias in h for h in out):
+                out.append(f"{alias} = {member}")
+    return out[:3]
+
+
 def code_hints(text: str, duos: dict[str, str]) -> list[str]:
-    """'3663' → ['3663 = Yuha (3) & A-na (6) = HaNaz']; the duo name comes from duos.md if known."""
+    """'3663' → ['3663 = Yuha (3) & A-na (6) = HaNaz']; '36' → a softer 'nếu đang nói về cặp' hint.
+    The duo name comes from duos.md if known."""
     by_pair = {}
     for hint in duos.values():  # "HaNaz = Yuha & A-na"
         name, pair = hint.split(" = ", 1)
         by_pair.setdefault(frozenset(pair.split(" & ")), name)
+
+    def describe(code: str, a: int, b: int) -> str:
+        x, y = MEMBERS[a - 1], MEMBERS[b - 1]
+        name = by_pair.get(frozenset((x, y)))
+        return f"{code} = {x} ({a}) & {y} ({b})" + (f" = {name}" if name else "")
+
     out = []
     for m in _CODE_RE.finditer(text):
         a, b = int(m.group(1)), int(m.group(2))
-        if a == b:
-            continue
-        x, y = MEMBERS[a - 1], MEMBERS[b - 1]
-        name = by_pair.get(frozenset((x, y)))
-        out.append(f"{m.group(0)} = {x} ({a}) & {y} ({b})" + (f" = {name}" if name else ""))
+        if a != b:
+            out.append(describe(m.group(0), a, b))
+    for m in _SHORT_CODE_RE.finditer(_CODE_RE.sub(" ", text)):
+        a, b = int(m.group(1)), int(m.group(2))
+        if a != b:
+            out.append("nếu đang nói về cặp thì " + describe(m.group(0), a, b))
     return out[:3]
 
 
@@ -80,6 +112,8 @@ def pick(sections: dict[str, str], text: str, duos: dict[str, str]) -> list[str]
         names.append("duos")
     if any(_has(low, w) for w in _TOPIC_WORDS["music"]):
         names.append("music")
+    if any(_has(low, w) for w in _TOPIC_WORDS["fandom"]):
+        names.append("fandom")
     return [n for n in names if n in sections]
 
 

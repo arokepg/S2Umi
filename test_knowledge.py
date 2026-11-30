@@ -2,10 +2,10 @@
 from pathlib import Path
 
 from s2umi.history import build_user_prompt, parse_duos
-from s2umi.knowledge import code_hints, facts_block, load, pick
+from s2umi.knowledge import code_hints, facts_block, load, mentioned_members, nickname_hints, pick
 
 sections = load(Path(__file__).parent / "knowledge")
-assert set(sections) == {"core", "members", "duos", "music"}, sections.keys()
+assert set(sections) == {"core", "members", "duos", "music", "fandom"}, sections.keys()
 assert all("<!--" not in t for t in sections.values())
 duos = parse_duos(sections["duos"])
 assert duos["hanaz"] == "HaNaz = Yuha & A-na"
@@ -19,6 +19,15 @@ assert "duos" in pick(sections, "Yuha với A-na thân không", duos)
 assert pick(sections, "Ye-on sinh năm nào", duos) == ["core", "members"]
 assert "music" in pick(sections, "bài debut là gì", duos)
 assert "music" in pick(sections, "Rude! có gì hay", duos)
+assert "fandom" in pick(sections, "mỏ hỗn là bài nào", duos)
+assert "fandom" in pick(sections, "sao fan việt spam rude vậy", duos)
+assert pick(sections, "Yuhahaha là ai", duos) == ["core", "members"]
+assert "members" in pick(sections, "an trịnh là ai", duos)
+assert mentioned_members("bé đậu với lưu hạ lam") == ["Yuha", "Ian"]
+assert mentioned_members("du nhã đáng yêu ghê") == ["A-na"]
+assert mentioned_members("bé dâu với bé mèo, bé alien, bé hamster, chị cả") == ["Carmen", "Jiwoo", "Stella", "Juun", "Ye-on"]
+assert "fandom" in pick(sections, "lam lưu k67 luật kinh tế neu là ai", duos)
+assert "duos" in pick(sections, "bé an với lam có thân không", duos)  # 2 members → duo facts
 assert "ian" not in [n for n in pick(sections, "tóm tắt cuộc trò chuyện", duos)]  # "trò" isn't a member
 
 # number codes: age order, either direction, unknown digits ignored
@@ -27,8 +36,24 @@ assert code_hints("6336", duos) == ["6336 = A-na (6) & Yuha (3) = HaNaz"]
 assert code_hints("4774 với 2552", duos) == ["4774 = Stella (4) & Ian (7) = DaJeongz", "2552 = Jiwoo (2) & Juun (5) = WooJu"]
 assert code_hints("1234 1991 3333 13663", duos) == []
 
+# short codes: 36 = 63 = 3663, but ordinary numbers stay numbers
+assert code_hints("36 có real ko", duos) == ["nếu đang nói về cặp thì 36 = Yuha (3) & A-na (6) = HaNaz"]
+assert code_hints("63", duos) == ["nếu đang nói về cặp thì 63 = A-na (6) & Yuha (3) = HaNaz"]
+assert code_hints("3663 nha", duos) == ["3663 = Yuha (3) & A-na (6) = HaNaz"]
+for plain in ("lam lưu k67 luật kinh tế neu", "an trịnh k69 việt đức", "mình 25 tuổi", "36%", "hẹn 12/08", "lúc 23:30", "sinh 1999", "11", "99", "90", "đọc 47 tin nhắn", "45 phút", "2.5"):
+    assert code_hints(plain, duos) == [], (plain, code_hints(plain, duos))
+assert "duos" in pick(sections, "36 có real ko", duos)
+# every pair has its code written in duos.md
+assert sections["duos"].count(" Mã ") == 28 and "Mã 4774 (47 / 74)" in sections["duos"]
+
 p = build_user_prompt("<chat_log>\n</chat_log>", "4774 là ai", duos=duos)
 assert "4774 = Stella (4) & Ian (7) = DaJeongz" in p, p
 
 assert facts_block(sections, ["core"]).startswith("\n\n<facts>\n## Nhóm") and facts_block(sections, []) == ""
+
+assert nickname_hints("bé dâu là ai") == ["bé dâu = Jiwoo"]
+assert nickname_hints("bé đậu với lam lưu") == ["lam lưu = Yuha", "bé đậu = Ian"], nickname_hints("bé đậu với lam lưu")
+assert nickname_hints("Yuha với Ian") == []  # stage names need no hint
+p = build_user_prompt("<chat_log>\n</chat_log>", "lam lưu k67 neu là ai", duos=duos)
+assert "lam lưu = Yuha" in p and "67" not in p.split("Tra cứu")[1], p
 print("ok")
