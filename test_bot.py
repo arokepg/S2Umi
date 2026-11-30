@@ -105,7 +105,7 @@ def fake_ai(fail: dict, fallback="small"):
 req = httpx.Request("POST", "https://api.groq.com")
 limit = groq.RateLimitError("tpd", response=httpx.Response(429, request=req), body=None)
 ai, calls = fake_ai({"big": limit})
-assert asyncio.run(ai.ask("s", "u")) == "hi from small" and calls == ["big", "small"]
+assert asyncio.run(ai.ask("s", "u")) == "hi from small" and calls == ["big", "small"] and ai.last_model == "small"
 ai, calls = fake_ai({"big": limit, "small": limit})
 try:
     asyncio.run(ai.ask("s", "u")); raise SystemExit("expected rate_limit")

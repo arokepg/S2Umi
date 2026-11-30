@@ -48,11 +48,12 @@ def build_transcript(messages: list[Msg], max_chars: int) -> tuple[str, int]:
     return "<chat_log>\n" + "\n".join(lines) + "\n</chat_log>", len(lines)
 
 
-def build_user_prompt(transcript: str, request: str, asker: str = "", duos: dict[str, str] | None = None) -> str:
+def build_user_prompt(transcript: str, request: str, asker: str = "", duos: dict[str, str] | None = None,
+                      names: dict[str, tuple[str, ...]] | None = None) -> str:
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
     asker = sanitize(asker, 40)
     who = f"Người hỏi: {asker}\n" if asker else ""
-    hints = nickname_hints(request) + duo_hints(request, duos or {}) + code_hints(request, duos or {})
+    hints = nickname_hints(request, names or {}) + duo_hints(request, duos or {}) + code_hints(request, duos or {})
     note = f"\n(Tra cứu: {'; '.join(hints)}; thành viên đều là nữ)" if hints else ""
     return f"{transcript}\n\n<request>\n{who}{request}{note}\n</request>"
 

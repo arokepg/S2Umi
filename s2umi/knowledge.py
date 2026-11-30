@@ -5,29 +5,26 @@ so a plain summary doesn't pay ~3k tokens for facts it never uses (Groq free tie
 Pure functions, no Discord/Groq imports.
 """
 import re
+from functools import lru_cache
 from pathlib import Path
 
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 
 # members in age order: fans write duo codes as XYYX, e.g. 3663 = Yuha & A-na
 MEMBERS = ["Carmen", "Jiwoo", "Yuha", "Stella", "Juun", "A-na", "Ian", "Ye-on"]
-_MEMBER_ALIASES = {  # stage name, Korean, then Vietnamese AU names + fan nicknames (knowledge/members.md).
-    # ponytail: no one-syllable names (Vũ, An, Lam, Nhã, Tèo...): they're everyday words ("an toàn") and would mislabel chats
-    "Carmen": ("carmen", "카르멘", "khả mẫn", "cát mẫn", "carmenping", "chị cả", "bali girl", "bé bali", "kappeumi", "lemen"),
-    "Jiwoo": ("jiwoo", "지우", "thôi trí vũ", "thôi chí vũ", "trí vũ", "chí vũ", "choi leader", "trưởng nhóm", "juu",
-              "bé dâu"),
-    "Yuha": ("yuha", "유하", "lưu hạ lam", "hạ lam", "lam bạo chúa", "bạo chúa", "lam lưu", "yuhahaha", "yu rabbit"),
-    "Stella": ("stella", "스텔라", "kim đa huyền", "đa huyền", "huyền đại bàng", "chị mèo", "mèo con", "em tèo", "tella",
-               "bé mèo", "pink princess"),
-    "Juun": ("juun", "주은", "jueun", "kim châu ân", "kim chu ân", "châu ân", "chu ân", "cún con", "gâu gâu",
-             "jueun oppa", "jjun"),
-    "A-na": ("a-na", "ana", "에이나", "ngô du nhã", "du nhã", "bé nhã", "khỉ con", "rohsoongie", "nosungi", "yuna",
-             "roh-ori"),
-    "Ian": ("ian", "이안", "trịnh dĩ an", "dĩ an", "bé đậu", "đậu bếu", "an trịnh", "bé an", "jeong peanut",
-            "jeong dopamine"),
-    "Ye-on": ("ye-on", "yeon", "예온", "kim nhã uyên", "nhã uyên", "bé út", "em út", "maknae", "yesong-i", "aeham",
-              "bé hamster"),
-}
+# Member names live in knowledge/core.md ("Bảng tên"), parsed by parse_names(); admins edit only that file.
+_NAME_LINE_RE = re.compile(r"^- ([^(:\n]+?) \(([^)]*)\): (.+)$", re.MULTILINE)
+# one-syllable Vietnamese names (Tèo, An, Lam, Nhã...) are also everyday words, so they're "soft": skipped inside
+# these phrases, and their hint says "nếu là tên". Only the question is scanned, never the chat log.
+_STOP_PHRASES = (
+    "an toàn", "bình an", "an tâm", "an ninh", "an ủi", "bất an", "an nhiên", "an lành", "an khang", "công an",
+    "an cư", "an dưỡng", "trị an", "an phận", "bảo an", "vũ trụ", "khiêu vũ", "vũ khí", "vũ điệu", "vũ đạo",
+    "vũ công", "vũ lực", "vũ trường", "xanh lam", "tham lam", "lam lũ", "màu lam", "ngọc lam", "nhã nhặn", "tao nhã",
+    "thanh nhã", "lịch nhã", "thi đậu", "đậu xe", "đậu phụ", "đậu hũ", "đậu đen", "đậu xanh", "đỗ đậu", "ân hận",
+    "ân cần", "ân nhân", "ân tình", "ân huệ", "uyên bác", "uyên ương", "uyên thâm", "mẫn cảm", "cần mẫn",
+    "huyền thoại", "huyền bí", "huyền ảo", "dấu huyền", "khỉ gió", "đồ khỉ", "khỉ thật", "tèo teo",
+)
+_PREFIX_RE = r"(?:(bé|em|chị|con|nhỏ|thằng|bạn|cô|nàng)\s+)?"
 # ponytail: keyword routing, not embeddings; add words here when a question type misses its facts
 _TOPIC_WORDS = {
     "members": ("thành viên", "member", "bias", "cao nhất", "lớn nhất", "nhỏ nhất", "út", "maknae", "trưởng nhóm",
@@ -67,20 +64,65 @@ def _has(text: str, word: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text) is not None
 
 
-def mentioned_members(text: str) -> list[str]:
-    low = text.lower()
-    return [m for m in MEMBERS if any(_has(low, a) for a in _MEMBER_ALIASES[m])]
+@lru_cache(maxsize=4)
+def parse_names(core: str) -> dict[str, tuple[str, ...]]:
+    """'- Stella (스텔라): Kim Đa Huyền, Tèo, ...' lines → {"Stella": ("stella", "스텔라", "kim đa huyền", "tèo", ...)}."""
+    out = {}
+    for member, korean, rest in _NAME_LINE_RE.findall(core):
+        member = member.strip()
+        if member in MEMBERS:
+            out[member] = tuple(dict.fromkeys(
+                [member.lower(), korean.strip().lower()] + [n.strip().lower() for n in rest.split(",") if n.strip()]))
+    return out
 
 
-def nickname_hints(text: str) -> list[str]:
-    """'bé dâu' → ['bé dâu = Jiwoo']: the model mixes up look-alike nicknames (bé dâu / bé Đậu), so resolve them."""
-    low = text.lower()
+def _is_soft(alias: str, member: str) -> bool:
+    """One Vietnamese syllable or a 2-3 letter word: could be an everyday word, not a name."""
+    if alias == member.lower() or re.search(r"[\uac00-\ud7a3]", alias) or " " in alias:
+        return False
+    return len(alias) <= 3 or not alias.isascii()
+
+
+def find_names(text: str, names: dict[str, tuple[str, ...]]) -> list[tuple[str, str, bool]]:
+    """(member, alias as written, soft?) for every name in the text, longest aliases first so 'lam lưu' isn't also
+    'lam', and soft names inside _STOP_PHRASES ("an toàn") are ignored."""
+    low = " " + text.lower() + " "
+    found = []
+    aliases = sorted(((a, m) for m, al in names.items() for a in al), key=lambda x: -len(x[0]))
+    for alias, member in aliases:
+        if _is_soft(alias, member):
+            continue
+        for match in re.finditer(rf"(?<!\w){re.escape(alias)}(?!\w)", low):
+            found.append((match.start(), member, alias, False))
+            low = low[:match.start()] + " " * len(alias) + low[match.end():]
+    for phrase in _STOP_PHRASES:
+        low = re.sub(rf"(?<!\w){re.escape(phrase)}(?!\w)", lambda m: " " * len(m.group(0)), low)
+    for alias, member in aliases:
+        if not _is_soft(alias, member):
+            continue
+        for match in re.finditer(rf"(?<!\w){_PREFIX_RE}({re.escape(alias)})(?!\w)", low):
+            prefixed = match.group(1) is not None
+            found.append((match.start(), member, match.group(0).strip(), not prefixed))
+            low = low[:match.start()] + " " * (match.end() - match.start()) + low[match.end():]
+    return [(m, a, soft) for _, m, a, soft in sorted(found)]
+
+
+def mentioned_members(text: str, names: dict[str, tuple[str, ...]]) -> list[str]:
+    hit = {m for m, _, _ in find_names(text, names)}
+    return [m for m in MEMBERS if m in hit]
+
+
+def nickname_hints(text: str, names: dict[str, tuple[str, ...]]) -> list[str]:
+    """'tèo và bé an' → ['tèo = Stella (nếu là tên)', 'bé an = Ian']. Stage names need no hint.
+    The model mixes up look-alikes (bé dâu / bé Đậu) and doesn't know Vietnamese nicknames, so resolve them."""
     out = []
-    for member in MEMBERS:
-        for alias in _MEMBER_ALIASES[member][2:]:  # skip stage name + Korean, the model knows those
-            if _has(low, alias) and not any(alias in h for h in out):
-                out.append(f"{alias} = {member}")
-    return out[:3]
+    for member, alias, soft in find_names(text, names):
+        if alias in (member.lower(), names[member][1]):
+            continue
+        hint = f"{alias} = {member}" + (" (nếu là tên)" if soft else "")
+        if hint not in out:
+            out.append(hint)
+    return out[:4]
 
 
 def code_hints(text: str, duos: dict[str, str]) -> list[str]:
@@ -112,7 +154,7 @@ def pick(sections: dict[str, str], text: str, duos: dict[str, str]) -> list[str]
     """Section names to send for this question (+ earlier questions of a reply chain): core always."""
     low = text.lower()
     names = ["core"]
-    members = mentioned_members(text)
+    members = mentioned_members(text, parse_names(sections.get("core", "")))
     if members or any(_has(low, w) for w in _TOPIC_WORDS["members"]):
         names.append("members")
     if (len(members) >= 2 or _CODE_RE.search(text) or any(_has(low, k) for k in duos)

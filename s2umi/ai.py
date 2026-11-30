@@ -27,6 +27,7 @@ class AIClient:
         # ponytail: SDK's built-in retries (2, with backoff) handle transient 429/5xx
         self._client = groq.AsyncGroq(api_key=api_key, timeout=60, max_retries=2)
         self.model = model
+        self.last_model = model  # which model answered the last ask(); bot marks fallback answers
         # Groq quotas are per model: when the main model's daily tokens run out, a smaller one still answers
         self.fallback_model = fallback_model if fallback_model != model else ""
         self.max_tokens = max_tokens
@@ -38,12 +39,16 @@ class AIClient:
             messages += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         messages.append({"role": "user", "content": user})
         try:
-            return await self._ask(self.model, messages)
+            text = await self._ask(self.model, messages)
+            self.last_model = self.model
+            return text
         except AIError as e:
             if e.kind != "rate_limit" or not self.fallback_model:
                 raise
             log.warning("%s rate limited, falling back to %s", self.model, self.fallback_model)
-            return await self._ask(self.fallback_model, messages)
+            text = await self._ask(self.fallback_model, messages)
+            self.last_model = self.fallback_model
+            return text
 
     async def _ask(self, model: str, messages: list[dict]) -> str:
         # gpt-oss reasons before answering and the reasoning counts against max_tokens: on "medium"

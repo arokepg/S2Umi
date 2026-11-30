@@ -1,5 +1,7 @@
 <!--
-Luôn gửi cho AI ở mọi câu hỏi, nên giữ thật ngắn. Chi tiết nằm ở members.md / duos.md / music.md,
+Luôn gửi cho AI ở mọi câu hỏi, nên giữ thật ngắn.
+"Bảng tên" bên dưới là NGUỒN DUY NHẤT để bot nhận ra thành viên: thêm/bớt biệt danh thì sửa ở đây
+(dạng "- Nghệ danh (tiếng Hàn): tên 1, tên 2, ..."), code đọc thẳng từ bảng này. Chi tiết nằm ở members.md / duos.md / music.md,
 code chỉ gửi file đó khi câu hỏi cần (xem s2umi/knowledge.py).
 Sửa xong thì push lên GitHub; Railway tự deploy lại.
 -->
@@ -26,3 +28,13 @@ Sửa xong thì push lên GitHub; Railway tự deploy lại.
 - 6 A-na (에이나) 20/12/2008, 🌻, Nohsungie (khỉ)
 - 7 Ian (이안) 09/10/2009, 🫛, Jeong Ddang Kong (hạt đậu phộng)
 - 8 Ye-on (예온) 19/04/2010, em út, 🙂, Alssong Hamssong (hamster con)
+
+## Bảng tên → thành viên (tên Việt hóa, biệt danh; gặp tên nào trong câu hỏi thì đó là thành viên tương ứng)
+- Carmen (카르멘): Khả Mẫn, Cát Mẫn, Mẫn, Carmenping, chị cả, Bali Girl, bé Bali, Kappeumi, Lemen
+- Jiwoo (지우): Thôi Trí Vũ, Thôi Chí Vũ, Trí Vũ, Chí Vũ, Vũ, Choi leader, trưởng nhóm, Cherry, Juu, bé Dâu
+- Yuha (유하): Lưu Hạ Lam, Hạ Lam, Lam, Lam Lưu, Lam Lưu K67, Bạo chúa, Lam bạo chúa, Yuhahaha, Yu Rabbit, First Love Girl
+- Stella (스텔라): Kim Đa Huyền, Đa Huyền, Huyền, Huyền đại bàng, Đại bàng, Tèo, bé Tèo, em Tèo, Chị mèo, Mèo con, bé Mèo, Tella, Pink Princess
+- Juun (주은): Jueun, Kim Châu Ân, Kim Chu Ân, Châu Ân, Chu Ân, Ân, Cún con, Gâu gâu, Jueun Oppa, Jjun, Super Cutie
+- A-na (에이나): Ana, Yuna, Ngô Du Nhã, Du Nhã, Nhã, bé Nhã, Khỉ, Khỉ con, Rohsoongie, Nosungi, Roh-ori
+- Ian (이안): Trịnh Dĩ An, Dĩ An, An, bé An, An Trịnh, An Trịnh K69, Bé đậu, Đậu, Đậu bếu, Jeong Peanut, Jeong Dopamine
+- Ye-on (예온): Yeon, Kim Nhã Uyên, Nhã Uyên, Uyên, bé út, em út, maknae, Yesong-i, Aeham, bé Hamster

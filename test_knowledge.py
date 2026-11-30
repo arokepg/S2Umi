@@ -2,12 +2,25 @@
 from pathlib import Path
 
 from s2umi.history import build_user_prompt, parse_duos
-from s2umi.knowledge import MEMBERS, code_hints, facts_block, load, mentioned_members, nickname_hints, pick
+from s2umi.knowledge import MEMBERS, code_hints, facts_block, load, parse_names, pick
+from s2umi import knowledge
 
 sections = load(Path(__file__).parent / "knowledge")
 assert set(sections) == {"core", "members", "duos", "music", "fandom"}, sections.keys()
 assert all("<!--" not in t for t in sections.values())
 duos = parse_duos(sections["duos"])
+names = parse_names(sections["core"])
+assert list(names) == MEMBERS, names.keys()
+
+
+def mentioned_members(text):
+    return knowledge.mentioned_members(text, names)
+
+
+def nickname_hints(text):
+    return knowledge.nickname_hints(text, names)
+
+
 assert duos["hanaz"] == "HaNaz = Yuha & A-na"
 
 # routing: summaries pay only for core
@@ -30,7 +43,7 @@ assert mentioned_members("bé dâu với bé mèo, châu ân, bé hamster, chị
 assert mentioned_members("trí vũ, khả mẫn, kim đa huyền, ngô du nhã, trịnh dĩ an, nhã uyên, lưu hạ lam, kim chu ân") == MEMBERS
 # admin's nickname table
 for nick, who in [("lam bạo chúa", "Yuha"), ("đậu bếu", "Ian"), ("khỉ con", "A-na"), ("em tèo", "Stella"), ("chị mèo", "Stella"),
-                  ("carmenping", "Carmen"), ("gâu gâu", "Juun"), ("jueun oppa", "Juun"), ("cherry", None), ("bé nhã", "A-na")]:
+                  ("carmenping", "Carmen"), ("gâu gâu", "Juun"), ("jueun oppa", "Juun"), ("cherry", "Jiwoo"), ("bé nhã", "A-na")]:
     assert mentioned_members(nick) == ([who] if who else []), (nick, mentioned_members(nick))
 # AU names only: the hanja readings were dropped
 for gone in ("lưu hà lãm", "lô duy na", "kim chủ ân", "kim nại diên", "崔志宇"):
@@ -72,8 +85,29 @@ assert "4774 = Stella (4) & Ian (7) = DaJeongz" in p, p
 assert facts_block(sections, ["core"]).startswith("\n\n<facts>\n## Nhóm") and facts_block(sections, []) == ""
 
 assert nickname_hints("bé dâu là ai") == ["bé dâu = Jiwoo"]
-assert nickname_hints("bé đậu với lam lưu") == ["lam lưu = Yuha", "bé đậu = Ian"], nickname_hints("bé đậu với lam lưu")
+assert nickname_hints("bé đậu với lam lưu") == ["bé đậu = Ian", "lam lưu = Yuha"], nickname_hints("bé đậu với lam lưu")
 assert nickname_hints("Yuha với Ian") == []  # stage names need no hint
-p = build_user_prompt("<chat_log>\n</chat_log>", "lam lưu k67 neu là ai", duos=duos)
-assert "lam lưu = Yuha" in p and "67" not in p.split("Tra cứu")[1], p
+p = build_user_prompt("<chat_log>\n</chat_log>", "lam lưu k67 neu là ai", duos=duos, names=names)
+assert "lam lưu k67 = Yuha" in p and "A-na (6)" not in p, p
+
+# short (one-syllable) names: recognised, softly hinted, never inside everyday phrases (screenshot 01:03)
+assert mentioned_members("tèo và an có phải vợ chồng không") == ["Stella", "Ian"]
+assert nickname_hints("tèo và an có phải vợ chồng không") == ["tèo = Stella (nếu là tên)", "an = Ian (nếu là tên)"]
+assert nickname_hints("bé tèo và bé an có phải hai vợ chồng không?") == ["bé tèo = Stella", "bé an = Ian"]
+assert {"members", "duos"} <= set(pick(sections, "tèo và an có phải vợ chồng không", duos))
+assert mentioned_members("lam với nhã thân ko") == ["Yuha", "A-na"]
+assert mentioned_members("nhã uyên với bé nhã") == ["A-na", "Ye-on"]  # "nhã uyên" isn't also "nhã"
+assert mentioned_members("vũ, huyền, ân, khỉ, đậu, uyên, mẫn") == MEMBERS[:1] + MEMBERS[1:2] + ["Stella", "Juun", "A-na", "Ian", "Ye-on"]
+for plain in ("an toàn giao thông", "vũ trụ bao la", "xanh lam", "nhã nhặn ghê", "thi đậu đại học", "tham lam quá",
+              "huyền thoại", "đi làm về", "tóm tắt", "bình an nhé", "đồ khỉ"):
+    assert mentioned_members(plain) == [], (plain, mentioned_members(plain))
+assert pick(sections, "an toàn là gì", duos) == ["core"]
+p = build_user_prompt("<chat_log>\n</chat_log>", "tèo và an có phải vợ chồng không", duos=duos, names=names)
+assert "tèo = Stella (nếu là tên); an = Ian (nếu là tên)" in p, p
+# every name in the table is recognised as its own member (no drift between table and code)
+for member, aliases in names.items():
+    for alias in aliases:
+        assert member in mentioned_members(alias), (member, alias, mentioned_members(alias))
+# the name table is in core, so it reaches the model on every question
+assert "## Bảng tên" in facts_block(sections, ["core"])
 print("ok")

@@ -189,7 +189,8 @@ class S2Umi(discord.Client):
             log.info("Facts sent: %s", ", ".join(names) or "none")
             system = self.config.system_prompt + knowledge.facts_block(self.config.knowledge, names)
             answer = await self.ai.ask(
-                system, build_user_prompt(transcript, request, asker, self.config.duos), build_turns(chain, MAX_REPLY_TURNS))
+                system, build_user_prompt(transcript, request, asker, self.config.duos,
+                                          knowledge.parse_names(self.config.knowledge.get("core", ""))), build_turns(chain, MAX_REPLY_TURNS))
         except discord.Forbidden:
             log.warning("Forbidden reading history in #%s (%s)", channel, channel.id)
             self._last_used.pop(user_id, None)
@@ -202,7 +203,9 @@ class S2Umi(discord.Client):
                 "auth": "S2Umi đang gặp lỗi cấu hình, báo admin giúp mình nha 🛠️",
             }.get(e.kind, "Ui, có lỗi khi nghĩ câu trả lời 😵 Thử lại sau nhé! / Something went wrong, try again later."))
         turns = f" • 💬 lượt {len(chain) + 1}" if chain else ""
-        return make_embed(answer, footer=f"S2Umi • đọc {used} tin nhắn{turns} • reply để hỏi tiếp")
+        # ponytail: last_model is shared state; two answers finishing at once could swap the label, harmless
+        backup = " • dự phòng" if self.ai.last_model != self.ai.model else ""
+        return make_embed(answer, footer=f"S2Umi • đọc {used} tin nhắn{turns}{backup} • reply để hỏi tiếp")
 
     async def _videos(self) -> list:
         """Official H2H channel + SMTOWN uploads that name the group, merged."""
