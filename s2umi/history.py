@@ -49,3 +49,14 @@ def build_transcript(messages: list[Msg], max_chars: int) -> tuple[str, int]:
 def build_user_prompt(transcript: str, request: str) -> str:
     request = sanitize(request, 500) or "Tóm tắt cuộc trò chuyện gần đây giúp mình nhé."
     return f"{transcript}\n\n<request>\n{request}\n</request>"
+
+
+def build_turns(chain: list[tuple[str, str]], max_turns: int = 3, answer_chars: int = 1500) -> list[tuple[str, str]]:
+    """chain: (question, bot answer) pairs, oldest first. Keeps the newest max_turns,
+    wraps questions like build_user_prompt does and trims long answers to save tokens."""
+    out = []
+    for question, answer in chain[-max_turns:]:
+        q = f"<request>\n{sanitize(question, 500) or 'Tóm tắt cuộc trò chuyện gần đây giúp mình nhé.'}\n</request>"
+        a = answer if len(answer) <= answer_chars else answer[: answer_chars - 1] + "…"
+        out.append((q, a))
+    return out

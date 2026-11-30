@@ -21,11 +21,16 @@ class AIClient:
         self.model = model
         self.max_tokens = max_tokens
 
-    async def ask(self, system: str, user: str) -> str:
+    async def ask(self, system: str, user: str, turns: list[tuple[str, str]] = ()) -> str:
+        """turns: earlier (question, answer) pairs of this reply chain, oldest first."""
+        messages = [{"role": "system", "content": system}]
+        for question, answer in turns:
+            messages += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
+        messages.append({"role": "user", "content": user})
         try:
             resp = await self._client.chat.completions.create(
                 model=self.model,
-                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                messages=messages,
                 max_tokens=self.max_tokens,
                 temperature=0.6,
             )
