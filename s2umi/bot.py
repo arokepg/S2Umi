@@ -1,14 +1,15 @@
-"""Discord side: mention handling, allowlist, cooldown, permissions, pastel embeds."""
+"""Discord side: mentions, replies, slash commands, allowlist, cooldown, permissions, pastel embeds."""
 import itertools
 import logging
 import re
 import time
 
 import discord
+from discord import app_commands
 
 from .ai import AIClient, AIError
 from .config import Config
-from .history import Msg, build_transcript, build_user_prompt
+from .history import Msg, build_transcript, build_turns, build_user_prompt
 from .news import fetch_headlines, news_lang
 
 log = logging.getLogger(__name__)
@@ -17,6 +18,7 @@ PASTELS = itertools.cycle([0xFFB7D5, 0xC8B6FF, 0xB5EAD7, 0xFFDAC1])
 ERROR_COLOR = 0xFFC9C9
 EMBED_LIMIT = 4096
 NO_PINGS = discord.AllowedMentions.none()
+MAX_REPLY_TURNS = 3
 
 
 def make_embed(text: str, footer: str | None = None, color: int | None = None) -> discord.Embed:
@@ -31,6 +33,10 @@ def make_embed(text: str, footer: str | None = None, color: int | None = None) -
     return embed
 
 
+def error_embed(text: str) -> discord.Embed:
+    return make_embed(text, color=ERROR_COLOR)
+
+
 class S2Umi(discord.Client):
     def __init__(self, config: Config):
         intents = discord.Intents.default()
@@ -38,13 +44,46 @@ class S2Umi(discord.Client):
         super().__init__(intents=intents, allowed_mentions=NO_PINGS)
         self.config = config
         self.ai = AIClient(config.groq_api_key, config.groq_model, config.max_response_tokens)
+        self.tree = app_commands.CommandTree(self)
         # ponytail: in-memory per-user cooldown, resets on restart; fine for one process
         self._last_used: dict[int, float] = {}
+
+    # ---------- lifecycle ----------
+
+    async def setup_hook(self) -> None:
+        tree = self.tree
+
+        @tree.command(name="tomtat", description="Tóm tắt cuộc trò chuyện gần đây / Summarize recent chat")
+        @app_commands.guild_only()
+        async def tomtat(interaction: discord.Interaction) -> None:
+            await self._slash(interaction, request="")
+
+        @tree.command(name="hoi", description="Hỏi S2Umi về cuộc trò chuyện hoặc Hearts2Hearts / Ask S2Umi")
+        @app_commands.describe(cau_hoi="Câu hỏi của bạn / Your question")
+        @app_commands.guild_only()
+        async def hoi(interaction: discord.Interaction, cau_hoi: app_commands.Range[str, 1, 500]) -> None:
+            await self._slash(interaction, request=cau_hoi)
+
+        @tree.command(name="tintuc", description="Tin mới nhất về Hearts2Hearts / Latest Hearts2Hearts news")
+        @app_commands.describe(ngon_ngu="Ngôn ngữ / Language")
+        @app_commands.choices(ngon_ngu=[
+            app_commands.Choice(name="Tiếng Việt", value="vi"),
+            app_commands.Choice(name="English", value="en"),
+        ])
+        @app_commands.guild_only()
+        async def tintuc(interaction: discord.Interaction, ngon_ngu: app_commands.Choice[str] | None = None) -> None:
+            await self._slash(interaction, lang=ngon_ngu.value if ngon_ngu else "vi")
+
+        # ponytail: global sync on every start; fine for one bot, Discord rate-limits only heavy use
+        synced = await tree.sync()
+        log.info("Synced %d slash commands", len(synced))
 
     async def on_ready(self) -> None:
         log.info("Logged in as %s (%s)", self.user, self.user.id)
         if not self.config.allowed_channel_ids:
             log.info("ALLOWED_CHANNEL_IDS is empty: S2Umi answers in every channel it can see.")
+
+    # ---------- shared checks ----------
 
     def _allowed(self, channel: discord.abc.Messageable) -> bool:
         ids = self.config.allowed_channel_ids
@@ -58,92 +97,61 @@ class S2Umi(discord.Client):
             return 0
         return max(0.0, self.config.cooldown_seconds - (time.monotonic() - last))
 
-    async def on_message(self, message: discord.Message) -> None:
-        if message.author.bot or message.guild is None:
-            return
-        # Discord autocomplete often picks the bot's auto-created role "@S2Umi" instead of the user
-        own_role = message.guild.self_role
-        role_hit = own_role is not None and own_role in message.role_mentions
-        if self.user not in message.mentions and not role_hit:
-            return
-        log.info("Mentioned by %s in #%s", message.author, message.channel)
-
-        channel = message.channel
-        perms = channel.permissions_for(message.guild.me)
-        if not perms.send_messages:
-            log.warning("No Send Messages permission in #%s (%s)", channel, channel.id)
-            return
-        missing = [
-            name for name, ok in (
-                ("Read Message History", perms.read_message_history),
-                ("Embed Links", perms.embed_links),
-            ) if not ok
-        ]
+    def _gate(self, channel, guild: discord.Guild, user_id: int, *, need_history: bool, need_embeds: bool) -> str | None:
+        """Returns an error text to show the user, or None and starts the user's cooldown."""
+        perms = channel.permissions_for(guild.me)
+        required = []
+        if need_history:
+            required += [("View Channel", perms.view_channel), ("Read Message History", perms.read_message_history)]
+        if need_embeds:
+            required.append(("Embed Links", perms.embed_links))
+        missing = [name for name, ok in required if not ok]
         if missing:
-            await self._safe_send(message, content=f"🥺 S2Umi thiếu quyền / missing permissions: **{', '.join(missing)}**")
-            return
-
+            return f"🥺 S2Umi thiếu quyền / missing permissions: **{', '.join(missing)}**"
         if not self._allowed(channel):
-            await self._safe_send(message, embed=make_embed(
-                "Mình chưa được phép đọc kênh này nha 🥺\nI'm not allowed to read this channel.",
-                color=ERROR_COLOR))
-            return
-
-        left = self._cooldown_left(message.author.id)
+            return "Mình chưa được phép đọc kênh này nha 🥺\nI'm not allowed to read this channel."
+        left = self._cooldown_left(user_id)
         if left > 0:
-            await self._safe_send(message, embed=make_embed(
-                f"Đợi mình {left:.0f}s nữa nha ⏳ / Please wait {left:.0f}s 💗", color=ERROR_COLOR))
-            return
-        self._last_used[message.author.id] = time.monotonic()
+            return f"Đợi mình {left:.0f}s nữa nha ⏳ / Please wait {left:.0f}s 💗"
+        self._last_used[user_id] = time.monotonic()
+        return None
 
-        request = re.sub(rf"<@!?{self.user.id}>", "", message.content)
-        if own_role is not None:
-            request = request.replace(own_role.mention, "")
-        request = request.strip()
-        lang = news_lang(request)
-        if lang:
-            await self._send_news(message, lang)
-            return
+    # ---------- actions (return an embed, never raise) ----------
+
+    async def _answer(self, channel, before: discord.Message | None, request: str, user_id: int,
+                      chain: list[tuple[str, str]] = ()) -> discord.Embed:
         try:
-            async with channel.typing():
-                history = [
-                    Msg(m.author.display_name, m.content, m.created_at, m.author.bot)
-                    async for m in channel.history(limit=self.config.history_limit, before=message)
-                ]
-                history.reverse()  # history() yields newest first
-                transcript, used = build_transcript(history, self.config.max_context_chars)
-                answer = await self.ai.ask(self.config.system_prompt, build_user_prompt(transcript, request))
+            history = [
+                Msg(m.author.display_name, m.content, m.created_at, m.author.bot)
+                async for m in channel.history(limit=self.config.history_limit, before=before)
+            ]
+            history.reverse()  # history() yields newest first
+            transcript, used = build_transcript(history, self.config.max_context_chars)
+            answer = await self.ai.ask(
+                self.config.system_prompt, build_user_prompt(transcript, request), build_turns(chain, MAX_REPLY_TURNS))
         except discord.Forbidden:
             log.warning("Forbidden reading history in #%s (%s)", channel, channel.id)
-            await self._safe_send(message, content="🥺 Mình không đọc được lịch sử kênh này / can't read history here.")
-            return
+            self._last_used.pop(user_id, None)
+            return error_embed("🥺 Mình không đọc được lịch sử kênh này / can't read history here.")
         except AIError as e:
             log.error("AI error: %s", e)
-            text = {
+            self._last_used.pop(user_id, None)  # don't punish the user for our error
+            return error_embed({
                 "rate_limit": "S2Umi hơi mệt rồi, thử lại sau xíu nha 💗\nI'm being rate limited, try again soon!",
                 "auth": "S2Umi đang gặp lỗi cấu hình, báo admin giúp mình nha 🛠️",
-            }.get(e.kind, "Ui, có lỗi khi nghĩ câu trả lời 😵 Thử lại sau nhé! / Something went wrong, try again later.")
-            self._last_used.pop(message.author.id, None)  # don't punish the user for our error
-            await self._safe_send(message, embed=make_embed(text, color=ERROR_COLOR))
-            return
+            }.get(e.kind, "Ui, có lỗi khi nghĩ câu trả lời 😵 Thử lại sau nhé! / Something went wrong, try again later."))
+        turns = f" • 💬 lượt {len(chain) + 1}" if chain else ""
+        return make_embed(answer, footer=f"S2Umi • đọc {used} tin nhắn{turns} • reply để hỏi tiếp")
 
-        await self._safe_send(message, embed=make_embed(
-            answer, footer=f"S2Umi • đọc {used} tin nhắn • {self.config.groq_model}"))
-
-    async def _send_news(self, message: discord.Message, lang: str) -> None:
+    async def _news(self, lang: str, user_id: int) -> discord.Embed:
         try:
-            async with message.channel.typing():
-                headlines = await fetch_headlines(self.config.news_query, lang)
+            headlines = await fetch_headlines(self.config.news_query, lang)
         except Exception as e:  # network / HTTP / bad XML: all mean "feed unavailable"
             log.error("News fetch failed: %s", e)
-            self._last_used.pop(message.author.id, None)
-            await self._safe_send(message, embed=make_embed(
-                "Ui, mình chưa lấy được tin tức lúc này 😵 Thử lại sau nhé! / Couldn't fetch news, try again later.",
-                color=ERROR_COLOR))
-            return
+            self._last_used.pop(user_id, None)
+            return error_embed("Ui, mình chưa lấy được tin tức lúc này 😵 Thử lại sau nhé! / Couldn't fetch news, try again later.")
         if not headlines:
-            await self._safe_send(message, embed=make_embed("Chưa thấy tin mới nào 🥺 / No news found."))
-            return
+            return make_embed("Chưa thấy tin mới nào 🥺 / No news found.")
         lines = []
         for h in headlines:
             title = discord.utils.escape_markdown(h.title).replace("[", "(").replace("]", ")")
@@ -153,11 +161,106 @@ class S2Umi(discord.Client):
                 break
             lines.append(line)
         heading = "📰 Tin mới về Hearts2Hearts nè 💗" if lang == "vi" else "📰 Latest Hearts2Hearts news 💗"
-        await self._safe_send(message, embed=make_embed(
-            heading + "\n\n" + "\n".join(lines), footer="S2Umi • Google News"))
+        return make_embed(heading + "\n\n" + "\n".join(lines), footer="S2Umi • Google News")
+
+    # ---------- mention / reply path ----------
+
+    def _strip_mentions(self, message: discord.Message) -> str:
+        text = re.sub(rf"<@!?{self.user.id}>", "", message.content)
+        role = message.guild.self_role if message.guild else None
+        if role is not None:
+            text = text.replace(role.mention, "")
+        return text.strip()
+
+    async def _resolve(self, ref: discord.MessageReference | None, channel) -> discord.Message | None:
+        if ref is None or ref.message_id is None:
+            return None
+        if isinstance(ref.resolved, discord.Message):
+            return ref.resolved
+        try:
+            return await channel.fetch_message(ref.message_id)
+        except discord.HTTPException:
+            return None
+
+    async def _reply_chain(self, message: discord.Message) -> list[tuple[str, str]]:
+        """Walk user→bot reply links upward: [(question, bot answer), ...] oldest first."""
+        chain = []
+        current = message
+        while len(chain) < MAX_REPLY_TURNS:
+            bot_msg = await self._resolve(current.reference, current.channel)
+            if bot_msg is None or bot_msg.author.id != self.user.id or not bot_msg.embeds:
+                break
+            answer = bot_msg.embeds[0].description or ""
+            question_msg = await self._resolve(bot_msg.reference, current.channel)
+            if question_msg is None:  # e.g. a slash-command answer: question isn't a message
+                chain.append(("", answer))
+                break
+            chain.append((self._strip_mentions(question_msg), answer))
+            current = question_msg
+        chain.reverse()
+        return chain
+
+    def _is_reply_to_me(self, message: discord.Message) -> bool:
+        ref = message.reference
+        # only the cached `resolved` message: never fetch for every reply in the server
+        return ref is not None and isinstance(ref.resolved, discord.Message) and ref.resolved.author.id == self.user.id
+
+    async def on_message(self, message: discord.Message) -> None:
+        if message.author.bot or message.guild is None:
+            return
+        # Discord autocomplete often picks the bot's auto-created role "@S2Umi" instead of the user
+        own_role = message.guild.self_role
+        role_hit = own_role is not None and own_role in message.role_mentions
+        if self.user not in message.mentions and not role_hit and not self._is_reply_to_me(message):
+            return
+        log.info("Mentioned by %s in #%s", message.author, message.channel)
+
+        channel = message.channel
+        perms = channel.permissions_for(message.guild.me)
+        if not perms.send_messages:
+            log.warning("No Send Messages permission in #%s (%s)", channel, channel.id)
+            return
+        error = self._gate(channel, message.guild, message.author.id, need_history=True, need_embeds=True)
+        if error:
+            # without Embed Links the error must be plain text
+            kwargs = {"embed": error_embed(error)} if perms.embed_links else {"content": error}
+            await self._safe_send(message, **kwargs)
+            return
+
+        request = self._strip_mentions(message)
+        lang = news_lang(request)
+        async with channel.typing():
+            if lang:
+                embed = await self._news(lang, message.author.id)
+            else:
+                embed = await self._answer(channel, message, request, message.author.id, await self._reply_chain(message))
+        await self._safe_send(message, embed=embed)
 
     async def _safe_send(self, message: discord.Message, **kwargs) -> None:
         try:
             await message.reply(mention_author=False, allowed_mentions=NO_PINGS, **kwargs)
         except discord.HTTPException as e:
             log.warning("Failed to reply in %s: %s", message.channel.id, e)
+
+    # ---------- slash path ----------
+
+    async def _slash(self, interaction: discord.Interaction, request: str = "", lang: str | None = None) -> None:
+        log.info("/%s by %s in #%s", interaction.command.name if interaction.command else "?",
+                 interaction.user, interaction.channel)
+        channel = interaction.channel
+        # interaction replies don't need Send Messages / Embed Links; only reading history does
+        error = self._gate(channel, interaction.guild, interaction.user.id, need_history=lang is None, need_embeds=False)
+        if error:
+            await interaction.response.send_message(embed=error_embed(error), ephemeral=True)
+            return
+        await interaction.response.defer(thinking=True)
+        if lang:
+            embed = await self._news(lang, interaction.user.id)
+        else:
+            embed = await self._answer(channel, None, request, interaction.user.id)
+            if request:  # slash options aren't visible in chat, so show the question
+                embed.description = f"**❓ {discord.utils.escape_markdown(request)}**\n\n{embed.description}"[:EMBED_LIMIT]
+        try:
+            await interaction.followup.send(embed=embed, allowed_mentions=NO_PINGS)
+        except discord.HTTPException as e:
+            log.warning("Failed to send followup in %s: %s", getattr(channel, "id", "?"), e)
